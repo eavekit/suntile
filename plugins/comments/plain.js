@@ -1,21 +1,28 @@
 // 主题没画评论框时用的。评论内容只当文字显示，不放任何 HTML
-const box = document.getElementById('comments'), { path, server, adapter } = box.dataset, form = box.querySelector('form'), list = box.querySelector('ol'), say = box.querySelector('output')
+const box = document.getElementById('comments'), { path, server, adapter } = box.dataset, form = box.querySelector('form'), list = box.querySelector('ol'), say = form.querySelector('output')
 const api = (await import(new URL(adapter, document.baseURI))).default(server)
+let door // 后台开了访客登录才有
 const el = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node }
 const draw = item => {
   const li = el('li'), time = el('time', new Date(item.time).toLocaleDateString('sv')), text = el('p', new DOMParser().parseFromString(item.html || '', 'text/html').body.textContent)
-  li.append(el('b', item.nick), ' ', time, item.pending ? ' 审核中' : '', text)
+  li.append(el('b', item.nick), ' ', time, item.pending ? ' 审核中' : '', ...(door && item.mine ? door.own(item, text) : []), text)
   if (item.replies?.length) { const inner = el('ol'); inner.append(...item.replies.map(draw)); li.append(inner) }
   return li
 }
 const load = async () => {
-  try { const page = await api.list(path); if (page.open === false) box.remove(); else list.replaceChildren(...page.items.map(draw)) } catch { list.replaceChildren(el('li', '评论没连上')) }
+  try {
+    const page = await api.list(path)
+    if (page.open === false && !page.away) return box.remove()
+    if (page.login && !door) door = (await import('./comments-login.js')).default({ form, login: api.login, edit: api.edit, remove: api.remove, changed: load })
+    await door?.look(page.away)
+    list.replaceChildren(...page.items.map(draw))
+  } catch { list.replaceChildren(el('li', '评论没连上')) }
 }
 form.addEventListener('submit', async event => {
   event.preventDefault()
-  const data = Object.fromEntries(new FormData(form)), button = form.querySelector('button')
-  button.disabled = true
-  try { const { state } = await api.submit({ path, ...data }); form.text.value = ''; say.textContent = state === 'public' ? '发出去了' : '收到了，审核后显示'; await load() } catch (error) { say.textContent = error.message || '没发出去，稍后再试' }
-  button.disabled = false
+  const data = Object.fromEntries(new FormData(form)), button = event.submitter
+  if (button) button.disabled = true
+  try { const { state } = await api.submit({ path, ...data }); form.text.value = ''; say.textContent = state === 'public' ? '发出去了' : '收到了，审核后显示'; await load() } catch (error) { if (door && error.status === 401) await door.look(); say.textContent = error.message || '没发出去，稍后再试' }
+  if (button) button.disabled = false
 })
 load()

@@ -24,13 +24,14 @@ export default {
   slots: { 'post.end': (site, set, post) => post.comments && !post.locked && box(site, set, post.url), 'message.end': (site, set) => box(site, set, '/message/') },
   files(site, { adapter, server }) {
     const files = {}, script = `comments-${adapter}.js`, mine = name => fs.existsSync(path.join(site.root, 'theme/scripts', name))
+    if (['plain', 'login'].includes(adapter)) throw new Error(`小插件 comments：adapter 不能叫 ${adapter}`)
     if (!mine(script)) {
       const file = path.join(own, `${adapter}.js`)
       if (!fs.existsSync(file)) throw new Error(`小插件 comments：没有 ${adapter} 的脚本，放一份到 theme/scripts/${script}`)
       files[`assets/${script}`] = fs.readFileSync(file)
     }
     // 主题自己画评论框的，脚本也由主题出
-    if (!site.draws('comments')) files['assets/comments.js'] = fs.readFileSync(path.join(own, 'plain.js'))
+    if (!site.draws('comments')) { files['assets/comments.js'] = fs.readFileSync(path.join(own, 'plain.js')); files['assets/comments-login.js'] = fs.readFileSync(path.join(own, 'login.js')) }
     if (adapter !== 'twikoo') return files
     // Twikoo 自带的管理面板在 /review/，网站装了 twikoo 这个包才有
     const pack = path.join(site.root, 'node_modules/twikoo')

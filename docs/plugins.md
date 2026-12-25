@@ -83,7 +83,7 @@ export default {
 
 ## 和后台配对
 
-要实时的功能，例如评论，后台那一半是[屋檐](https://github.com/eavekit/eavekit)的插件，网站这一半只是一段去取数据的脚本。评论的脚本放在 `theme/scripts/comments-名字.js`，把 `adapter` 写成那个名字。它默认导出一个函数，收到后端网址，返回：
+要实时的功能，例如评论，后台那一半是[屋檐](https://github.com/eavekit/eavekit)的插件，网站这一半只是一段去取数据的脚本。`adapter` 写 `sunpane` 是晴窗，写 `twikoo` 是 Twikoo，都自带。别的后端把脚本放在 `theme/scripts/comments-名字.js`，把 `adapter` 写成那个名字。它默认导出一个函数，收到后端网址，返回：
 
 | 函数 | 返回 |
 | --- | --- |
@@ -92,6 +92,13 @@ export default {
 | `counts(paths)` | `{ 地址: 几条 }` |
 
 每条评论是 `{ id, nick, link, html, time, owner, pending, replies }`。`html` 来自别人，主题显示之前要过滤。
+
+晴窗开了访客登录，网站不用改，`list` 自己认得出来，会多给 `login: true`。登录暂时用不了时还有 `away: true`，照样能看，不能写。自带的评论框会换成登录，主题自己画的，用脚本里的这几样：
+
+| 有什么 | 做什么 |
+| --- | --- |
+| `login` | 邮箱验证码、GitHub、起昵称、改资料、退出、注销，写法照 `plugins/comments/login.js` |
+| `edit(id, text)`、`remove(id)` | 改和删自己的，`mine` 是真的那几条才行，原文在 `text` |
 
 ## 用别人的
 

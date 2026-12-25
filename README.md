@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.5.3.tgz init mysite
+npx ./suntile-0.5.4.tgz init mysite
 cd mysite
-npm install ../suntile-0.5.3.tgz
+npm install ../suntile-0.5.4.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
