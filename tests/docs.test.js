@@ -19,5 +19,16 @@ test('说明里的书单小插件能跑', async () => {
 test('自带的小插件都写进了说明，说明里的文件都在', () => {
   const readme = text('README.md')
   for (const name of fs.readdirSync(path.join(root, 'plugins')).filter(name => name.endsWith('.js'))) assert.ok(readme.includes(`| \`${name.slice(0, -3)}\` |`), name)
-  for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
+  for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md', 'docs/games.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
+})
+
+test('说明里的游戏能装上', async () => {
+  const [, code] = text('docs/games.md').match(/```js\n([\s\S]*?)```/)
+  const one = site({ 'plugins/arcade/count.js': code, 'data/site.yml': config({ arcade: { games: { count: { goal: 2 } } } }) })
+  await build(one)
+  assert.match(out(one, 'assets/play.js'), /\["count","数到十","下",\{"goal":2\}\]/)
+  const { default: { start } } = await import(path.join(one, 'plugins/arcade/count.js')), ends = []
+  const game = start({ over: (...end) => ends.push(end) }, { goal: 2 })
+  game.press('a'); game.press('a')
+  assert.deepEqual(ends, [[2, '数完了']])
 })

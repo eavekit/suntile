@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.1.0.tgz init mysite
+npx ./suntile-0.2.0.tgz init mysite
 cd mysite
-npm install ../suntile-0.1.0.tgz
+npm install ../suntile-0.2.0.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -72,7 +72,17 @@ abbrlink: tomato
 | `awards` | 奖项墙 `/awards/` | `data/awards.yml` |
 | `timeline` | 时间线 `/archives/` | `data/moments.yml` |
 | `links` | 友链 `/link/` | `data/links.yml` |
+| `updates` | 更新记录 `/updates/` | `content/pages/updates.md` |
+| `calendar` | 发布日历，一年一张，一格一天 | |
+| `stats` | 建站多少天、多少篇、多少字 | |
+| `stale` | 太久没改的文章，开头提醒一句 | |
+| `now` | 首页上的一句近况 | |
+| `side` | 侧边栏，放顶上放不下的入口 | |
+| `share` | 手机上调出系统的分享，电脑上复制链接 | |
 | `comments` | 文章末尾的评论框，后端另外装 | |
+| `wrong` | “这里写错了”，选中的那句带进评论框，要装 `comments` | |
+| `edit` | “编辑”，点了去后台的那一篇 | |
+| `arcade` | 游戏机 `/play/`，自带三个游戏，能再加 | |
 
 在 `data/site.yml` 里开关：
 
@@ -84,7 +94,19 @@ plugins:
   comments: false
 ```
 
-改了要重新生成、重新上线才看得到。想自己写一个，看[怎么写小插件](docs/plugins.md)；想换样子，看[怎么写主题](docs/theme.md)。
+新加的这些有设置可写，都写在名字后面：
+
+| 小插件 | 设置 |
+| --- | --- |
+| `updates` | `url` 放在哪；`add`、`cut` 是正则，一条的开头对上了就算加了、去了 |
+| `stats` | `since: 2025-01-31` 建站那天，不写就看更新记录最早的一条 |
+| `stale` | `days` 多少天没改算久，`kinds: [教程]` 只管哪些分类，`text` 提醒的后半句 |
+| `now` | `text` 那句话，`date` 哪天写的 |
+| `side` | `groups: [{ name: 逛逛, links: [{ name: 奖项, url: /awards/ }] }]` |
+| `edit` | `url` 后台的网址；`cookie: 名字=值` 只给浏览器里有这个记号的人看；`pages: { /updata/: 'edit=page:updates' }` 给自己定了地址的页面指路 |
+| `arcade` | `url` 放在哪；`games: { sun: {}, life: {} }` 要哪几个、谁在前 |
+
+改了要重新生成、重新上线才看得到。想自己写一个，看[怎么写小插件](docs/plugins.md)；想加一个游戏，看[怎么写游戏](docs/games.md)；想换样子，看[怎么写主题](docs/theme.md)。
 
 ## 旧网址
 

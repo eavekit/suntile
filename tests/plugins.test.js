@@ -4,7 +4,7 @@ import { build } from '../lib/build.js'
 import { check } from '../lib/check.js'
 import { config, has, out, site } from './helper.js'
 
-const ALL = { feed: {}, sitemap: {}, markdown: {}, search: {}, projects: {}, awards: {}, timeline: {}, links: {}, comments: { server: 'https://c.example.com' } }
+const ALL = { feed: {}, sitemap: {}, markdown: {}, search: {}, projects: {}, awards: {}, timeline: {}, links: {}, comments: { server: 'https://c.example.com' }, updates: {}, calendar: {}, stale: {}, stats: {}, share: {}, wrong: {}, now: { text: '在浇水' }, side: { groups: [{ name: '逛', links: [{ name: '关于', url: '/about/' }] }] }, edit: { url: 'https://admin.example.com' }, arcade: {} }
 const awards = '- { date: 2026-07, group: 全国, prize: 一等奖, name: 示例比赛 }\n- { date: 2024, group: 校级, prize: 二等奖, name: 小比赛, only: 时间线 }\n'
 
 test('每个都能单独关掉，网站照样生成，没有断掉的链接', async () => {

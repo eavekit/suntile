@@ -14,6 +14,26 @@ plugins:
   awards: false
   timeline: {}
   links: {}
+  updates: {}
+  calendar: {}
+  stale: { days: 365 }
+  stats: { since: 2025-03-01 }
+  share: {}
+  # 首页上的一句近况，text 空着就不出现
+  now: { text: 番茄苗刚换了大盆。, date: 2025-09-01 }
+  # 顶上放不下的入口
+  side:
+    groups:
+      - name: 逛逛
+        links:
+          - { name: 时间线, url: /archives/ }
+          - { name: 订阅, url: /atom.xml }
+  # 游戏机，要哪几个就写哪几个
+  arcade: { games: { sun: {}, life: {}, roof: {} } }
+  # 能在后台改文章的话：edit: { url: https://后台地址 }
+  edit: false
+  # 选中一句，带进评论框，要装评论
+  wrong: {}
   # 装好收评论的后端再打开：comments: { adapter: twikoo, server: https://你的地址 }
   comments: false
 

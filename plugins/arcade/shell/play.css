@@ -1,0 +1,7 @@
+/* 朴素的机身。--z 是一格放大几倍，由脚本按窗口大小算；--beside 和 --below 是屏幕旁边和下面要留多少 */
+.console { --z: 2; --beside: 34; --below: 330; display: grid; grid-template: "glass glass" auto "cross keys" auto "pills pills" auto / 1fr 1fr; align-items: center; gap: 1rem; width: fit-content; max-width: 100%; margin: 1.5rem auto; padding: 1rem; border: 1px solid var(--line, #ccc); border-radius: 16px; background: var(--tile, #fff); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+.glass { grid-area: glass; justify-self: center; line-height: 0 } .glass canvas { width: calc(160px * var(--z)); height: calc(144px * var(--z)); max-width: none; image-rendering: pixelated; border-radius: 4px; cursor: pointer; touch-action: manipulation } .console.on canvas { touch-action: none; cursor: default }
+.cross { grid-area: cross; position: relative; width: 132px; height: 132px; touch-action: none; cursor: pointer } .cross::before, .cross::after { content: ""; position: absolute; inset: 44px 0; border-radius: 6px; background: var(--soft, #667) } .cross::after { inset: 0 44px } .cross[data-to] { opacity: .75 }
+.keys { grid-area: keys; justify-self: end; display: flex; gap: .75rem } .keys button { width: 60px; height: 60px; padding: 0; border-radius: 50%; font-weight: 700; touch-action: none } .keys button.down { filter: brightness(.88) }
+.pills { grid-area: pills; justify-self: center; display: flex; gap: 1rem } .pills button { min-height: 44px }
+.console output { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
