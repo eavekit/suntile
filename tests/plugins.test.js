@@ -34,7 +34,7 @@ test('奖项：有自己的一页，进时间线和搜索，only 的不晾出来
 test('评论框在文章末尾，脚本也带上', async () => {
   const root = site({ 'data/site.yml': config(ALL) })
   await build(root)
-  assert.match(out(root, 'posts/tomato/index.html'), /data-server="https:\/\/c\.example\.com" data-adapter="\/assets\/comments-twikoo\.js"/)
+  assert.match(out(root, 'posts/tomato/index.html'), /data-server="https:\/\/c\.example\.com" data-zone="Asia\/Shanghai" data-adapter="\/assets\/comments-twikoo\.js"/)
   assert.ok(has(root, 'assets/comments-twikoo.js') && has(root, 'assets/comments.js'))
 })
 

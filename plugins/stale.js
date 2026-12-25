@@ -2,8 +2,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { html } from '../lib/html.js'
+import { at } from '../lib/time.js'
 
-const plain = (p, { days, text }) => html`<p class="note stale" data-updated="${p.updated}" data-days="${days}" hidden>上次更新是 <b></b>前，${text}</p><script src="/assets/stale.js"></script>`
+const plain = (p, { days, text }, zone) => html`<p class="note stale" data-updated="${p.updated}" data-days="${days}" data-zone="${zone}" hidden>上次更新是 <b></b>前，${text}</p><script src="/assets/stale.js"></script>`
 const minds = (p, kinds) => !kinds.length || p.path.some(name => kinds.includes(name))
 
 export default {
@@ -12,8 +13,8 @@ export default {
   read(site, { days, kinds }) {
     if (!(days > 0)) throw new Error('小插件 stale：days 要写大于 0 的天数')
     // 生成的这一刻，这篇算不算过时，给别的小插件问
-    site.stale = (p, now = Date.now()) => minds(p, kinds) && now - Date.parse(`${p.updated}T00:00+08:00`) > days * 864e5
+    site.stale = (p, now = Date.now()) => minds(p, kinds) && now - Date.parse(at(p.updated, '00:00', site.zone)) > days * 864e5
   },
-  slots: { 'post.start': (site, set, p) => !p.locked && !p.opened && minds(p, set.kinds) && site.part('stale', () => plain(p, set), p, set) },
+  slots: { 'post.start': (site, set, p) => !p.locked && !p.opened && minds(p, set.kinds) && site.part('stale', () => plain(p, set, site.zone), p, set) },
   files: site => (site.draws('stale') ? {} : { 'assets/stale.js': fs.readFileSync(path.join(import.meta.dirname, 'plain/stale.js')) })
 }

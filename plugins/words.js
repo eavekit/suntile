@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
 import { html, raw } from '../lib/html.js'
+import { HOME } from '../lib/time.js'
 
 const MOST = { notice: 200, notice_link: 12, console: 1000 }, DAY = /^\d{4}-\d\d-\d\d$/
 const real = day => DAY.test(day) && new Date(`${day}T00:00Z`).toJSON()?.slice(0, 10) === day
@@ -21,7 +22,7 @@ export default {
     // 换了内容或链接，编号就变，关掉过的人会再看到一次
     const id = zlib.crc32(JSON.stringify([text, url, name])).toString(16)
     site.words = {
-      notice: data.notice_on === true && text ? { text, url, name, attrs: html` data-notice="${id}" data-from="${from}" data-to="${to}" hidden` } : null,
+      notice: data.notice_on === true && text ? { text, url, name, attrs: html` data-notice="${id}" data-from="${from}" data-to="${to}"${site.zone !== HOME && html` data-zone="${site.zone}"`} hidden` } : null,
       // 第一行前面的空格留着，拿字符拼的图才不会歪
       console: of('console')
     }

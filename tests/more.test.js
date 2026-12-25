@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 import vm from 'node:vm'
 import { build, make } from '../lib/build.js'
 import { check } from '../lib/check.js'
+import { create } from '../lib/new.js'
 import { read } from '../lib/posts.js'
+import { at } from '../lib/time.js'
 import { weigh } from '../plugins/random.js'
 import { config, has, out, post, site } from './helper.js'
 
@@ -24,7 +26,7 @@ test('日历：每篇落在对的那一周和那一天，闰年 366 格', async 
 test('过时提醒：只管写了的分类，加密的不提', async () => {
   const root = make_({ stale: { kinds: ['教程'], days: 30 } }, { 'content/posts/a.md': post('装系统', 'abbrlink: setup\ncategories: [教程]\n'), 'content/posts/s.md': LOCKED })
   await build(root)
-  assert.match(out(root, 'posts/setup/index.html'), /data-updated="2026-01-02" data-days="30" hidden/)
+  assert.match(out(root, 'posts/setup/index.html'), /data-updated="2026-01-02" data-days="30" data-zone="Asia\/Shanghai" hidden/)
   for (const id of ['tomato', 'hush']) assert.doesNotMatch(out(root, `posts/${id}/index.html`), /data-updated/)
   await assert.rejects(build(make_({ stale: { days: 0 } })), /stale：days/)
 })
@@ -272,6 +274,7 @@ test('公告：起止两天都算在内，按北京时间；每位访客只看�
   const set = { notice: 'one', from: '2026-05-01', to: '2026-05-09' }, day = '2026-05-02T00:00Z', seen = (now, more = {}, store = memory(), how) => !open(now, { ...set, ...more }, store, how).box.hidden
   assert.deepEqual(['2026-04-30T23:59+08:00', '2026-05-01T00:00+08:00', '2026-05-09T23:59+08:00', '2026-05-10T00:00+08:00'].map(now => seen(now)), [false, true, true, false])
   assert.ok(seen('2030-01-01T00:00Z', { from: '', to: '' }))
+  assert.deepEqual(['2026-05-01T03:59Z', '2026-05-01T04:00Z'].map(now => seen(now, { zone: 'America/New_York' })), [false, true])
   // 没点关，下一页、刷新也不再有；还没到日子的不算看过；换了内容，刷新一下就看得到
   const store = memory()
   assert.deepEqual([seen('2026-04-01T00:00Z', {}, store), seen(day, {}, store), seen(day, {}, store), seen(day, {}, store, { type: 'reload' }), seen(day, { notice: 'two' }, store, { type: 'reload' }), seen(day, { notice: 'two' }, store)], [false, true, false, false, true, false])
@@ -283,4 +286,49 @@ test('公告：起止两天都算在内，按北京时间；每位访客只看�
   // 整个被禁、能读不能写、写了不留，都只在进站那一页
   const no = () => { throw new Error('no') }
   for (const bad of [null, { getItem: no, setItem: no }, { getItem: () => null, setItem: no }, { getItem: () => null, setItem() {} }]) assert.deepEqual([{}, { referrer: 'https://other.com/' }, { referrer: 'https://e.com/a/' }, { type: 'reload' }, { type: 'back_forward' }].map(how => seen(day, {}, bad, how)), [true, true, false, false, false])
+})
+
+// 换一台机器：tz 是那台机器的时区，now 是那一刻
+const moved = async (tz, now, run) => {
+  const was = process.env.TZ
+  process.env.TZ = tz; mock.timers.enable({ apis: ['Date'], now: Date.parse(now) })
+  try { return await run() } finally { mock.timers.reset(); if (was == null) delete process.env.TZ; else process.env.TZ = was }
+}
+const PLACES = ['UTC', 'America/New_York', 'Asia/Shanghai', 'Pacific/Kiritimati']
+
+test('时区：生成那台机器在哪都一样，照网站写的算，没写就是北京时间', async () => {
+  const plugins = { stats: { since: '2026-12-31' }, feed: {}, stale: {}, words: {}, comments: { server: 'https://c.example.com', adapter: 'sunpane' } }, words = { 'data/words.yml': 'notice_on: true\nnotice: 院子开放\n' }
+  const zoned = zone => make_(plugins, { ...words, 'data/site.yml': `${config(plugins)}timezone: ${zone}\n` })
+  // 北京已经是元旦，纽约还是除夕
+  for (const tz of PLACES) await moved(tz, '2026-12-31T16:30:00Z', async () => {
+    const home = make_(plugins, words), away = zoned('America/New_York')
+    await build(home); await build(away)
+    assert.match(out(home, 'index.html'), /© 2027 /, tz); assert.match(out(away, 'index.html'), /© 2026 /, tz)
+    assert.match(out(home, 'index.html'), /data-zone="Asia\/Shanghai">2</, tz); assert.match(out(away, 'index.html'), /data-zone="America\/New_York">1</, tz)
+    assert.match(out(home, 'atom.xml'), /T20:00:00\+08:00/, tz); assert.match(out(away, 'atom.xml'), /T20:00:00-04:00/, tz)
+    assert.match(out(away, 'posts/tomato/index.html'), /<section id="comments"[^>]* data-zone="America\/New_York"/)
+    // 公告只在不是北京时间时多写一样
+    assert.doesNotMatch(out(home, 'index.html').match(/<aside[^>]*>/)[0], /data-zone/); assert.match(out(away, 'index.html').match(/<aside[^>]*>/)[0], /data-zone="America\/New_York"/)
+    for (const [root, date] of [[home, '2027-01-01 00:30:00'], [away, '2026-12-31 11:30:00']]) assert.match(fs.readFileSync(path.join(root, create(root, '新的').file), 'utf8'), new RegExp(`date: ${date}`), tz)
+  })
+  for (const bad of ['北京', 'Asia/Nowhere', '8', '"+08:00"']) await assert.rejects(build(zoned(bad)), /timezone 要写成/, bad)
+  // 夏令时照那一天算，没补零的钟点不出错
+  assert.deepEqual([at('2026-01-01', '08:00:00', 'Europe/Paris'), at('2026-07-01', '08:00:00', 'Europe/Paris'), at('2026-07-01', '00:00:00', 'UTC'), at('2026-07-01', '9:30:00')], ['2026-01-01T08:00:00+01:00', '2026-07-01T08:00:00+02:00', '2026-07-01T00:00:00+00:00', '2026-07-01T9:30:00+08:00'])
+})
+
+test('时区：访客的电脑在哪，评论日期、建站天数、过时提醒、公告都一样', async () => {
+  const code = name => fs.readFileSync(path.join(import.meta.dirname, '../plugins', name), 'utf8')
+  const comment = async zone => {
+    const nodes = [], make = tag => { const node = { tag, append() {}, replaceChildren() {}, addEventListener() {}, querySelector: () => make('x') }; nodes.push(node); return node }, box = { ...make('section'), dataset: { path: '/', server: '', adapter: 'x.js', zone } }
+    const run = new (async () => {}).constructor('document', 'DOMParser', 'bring', code('comments/plain.js').replaceAll('import(', 'bring('))
+    await run({ getElementById: () => box, createElement: make, baseURI: 'https://e.com/' }, class { parseFromString() { return { body: { textContent: '好' } } } }, async () => ({ default: () => ({ list: async () => ({ items: [{ nick: '甲', time: Date.parse('2026-12-31T16:30:00Z') }] }) }) }))
+    await new Promise(setImmediate)
+    return nodes.find(node => node.tag === 'time').textContent
+  }
+  const script = (name, dataset) => { const b = {}, note = { dataset, hidden: true, querySelector: () => b }, days = { dataset }; new Function('document', code(name))({ currentScript: { previousElementSibling: name.includes('stats') ? { querySelector: () => days } : note } }); return name.includes('stats') ? days.textContent : b.textContent }
+  for (const tz of PLACES) await moved(tz, '2026-12-31T16:30:00Z', async () => {
+    assert.deepEqual([await comment('Asia/Shanghai'), await comment('America/New_York')], ['2027-01-01', '2026-12-31'], tz)
+    assert.deepEqual(['Asia/Shanghai', 'America/New_York'].map(zone => script('plain/stats.js', { first: '2026-12-31', zone })), [2, 1], tz)
+    assert.deepEqual(['Asia/Shanghai', 'America/New_York'].map(zone => script('plain/stale.js', { updated: '2026-12-01', days: '10', zone })), ['31 天', '30 天'], tz)
+  })
 })

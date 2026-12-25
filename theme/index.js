@@ -29,7 +29,7 @@ ${raw('<!--head-->')}${head}
 <header><a class="brand" href="/">${config.title}</a><nav aria-label="主导航">${nav(site).map(({ name, url: to }) => html`<a href="${to}"${to === url && raw(' aria-current="page"')}>${name}</a>`)}</nav>${site.slot('page.nav', url)}</header>
 <main id="main">${body}</main>
 ${site.slot('page.end', url)}
-<footer><p>© ${config.since && `${config.since}–`}${new Date().getFullYear()} ${config.title}</p>${config.links?.length > 0 && html`<p>${config.links.map(({ name, url: to }) => html`<a href="${to}">${name}</a> `)}</p>`}${site.slot('page.foot', url)}</footer>
+<footer><p>© ${config.since && `${config.since}–`}${site.today().slice(0, 4)} ${config.title}</p>${config.links?.length > 0 && html`<p>${config.links.map(({ name, url: to }) => html`<a href="${to}">${name}</a> `)}</p>`}${site.slot('page.foot', url)}</footer>
 </body>
 </html>
 `

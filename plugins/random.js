@@ -2,11 +2,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { html, raw } from '../lib/html.js'
+import { at } from '../lib/time.js'
 
 const between = (value, low, high) => typeof value === 'number' && value >= low && value <= high
 // 每过 half 天轻一半，最轻也有 least，都在 0 到 1 之间
 export const weigh = (site, { half, least, bulk, views }, now = Date.now()) => {
-  const fade = day => .5 ** (Math.max(0, now - Date.parse(`${day}T00:00+08:00`)) / 864e5 / half)
+  const fade = day => .5 ** (Math.max(0, now - Date.parse(at(day, '00:00', site.zone))) / 864e5 / half)
   // 同一天改了一大批，多半是搬家或者统一格式，不算真改过
   const batch = Map.groupBy(site.open.filter(p => p.edited), p => p.updated), real = p => p.edited && batch.get(p.updated).length <= Math.max(3, site.open.length * bulk)
   const reads = views ? site.data(views) : {}, most = Math.max(1, ...Object.values(reads))

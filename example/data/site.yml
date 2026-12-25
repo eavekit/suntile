@@ -3,6 +3,7 @@ url: https://example.com
 title: 小满的院子
 description: 种菜、修东西，偶尔写点代码。
 since: 2025
+# 日子按哪里的算，不写就是北京时间：timezone: Asia/Shanghai
 
 # 小插件：写上就有，写 false 就关掉。时间线放在往里面加东西的后面
 plugins:

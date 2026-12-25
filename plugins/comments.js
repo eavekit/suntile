@@ -5,7 +5,7 @@ import path from 'node:path'
 import { html, raw } from '../lib/html.js'
 
 const own = path.join(import.meta.dirname, 'comments')
-const plain = (set, url) => html`<section id="comments" data-path="${url}" data-server="${set.server}" data-adapter="/assets/comments-${set.adapter}.js">
+const plain = (set, url, zone) => html`<section id="comments" data-path="${url}" data-server="${set.server}" data-zone="${zone}" data-adapter="/assets/comments-${set.adapter}.js">
 <h2>评论</h2>
 <form><textarea name="text" rows="4" maxlength="500" required aria-label="评论内容"></textarea>
 <p><input name="nick" placeholder="昵称" autocomplete="nickname" maxlength="24" required aria-label="昵称"> <input name="mail" type="email" placeholder="邮箱" autocomplete="email" required aria-label="邮箱"> <input name="link" type="url" placeholder="网址" autocomplete="url" aria-label="网址"> <button>发送</button></p>
@@ -13,7 +13,7 @@ const plain = (set, url) => html`<section id="comments" data-path="${url}" data-
 <ol></ol></section><script type="module" src="/assets/comments.js"></script>`
 // 审核评论用 Twikoo 自带的管理面板
 const review = server => ({ title: '审核评论', url: '/review/', head: raw('<meta name="robots" content="noindex">'), body: html`<h1>审核评论</h1><section id="review"></section><script src="/assets/twikoo.min.js"></script><script>twikoo.init({ el: '#review', envId: ${raw(JSON.stringify(server))}, path: '/review/', lang: 'zh-CN' })</script>` })
-const box = (site, set, url) => site.part('comments', () => plain(set, url), set, url)
+const box = (site, set, url) => site.part('comments', () => plain(set, url, site.zone), set, url)
 
 export default {
   name: 'comments', title: '评论', protocol: '0.1', options: { adapter: 'twikoo', server: '' },
