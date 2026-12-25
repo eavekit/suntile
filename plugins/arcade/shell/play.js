@@ -98,7 +98,8 @@
   const draw = () => {
     ctx.imageSmoothingEnabled = false
     if (mode === 'menu') {
-      heaven(Light.at(), Light.dark())
+      // 标题右边那片天是空的，太阳只在那里走，不压着字
+      heaven(.68 + Light.at() * .14, Light.dark())
       text('玩一局', 14, 10, ink(), 0, 2)
       GAMES.forEach(([name, title, unit], i) => {
         const y = row(i)

@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.2.0.tgz init mysite
+npx ./suntile-0.2.1.tgz init mysite
 cd mysite
-npm install ../suntile-0.2.0.tgz
+npm install ../suntile-0.2.1.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -20,7 +20,7 @@ npm run dev            # http://localhost:4000 ，存一下文件，页面自己
 ```bash
 npm run new 第一篇      # 写完把 draft 那行删掉，才会出现在网站上
 npm run build          # 生成到 dist/
-npm run check          # 加密文章有没有漏、链接有没有断
+npm run check          # 加密文章有没有漏、链接有没有断、样式名有没有撞
 ```
 
 `dist/` 整个文件夹就是网站，传到服务器或任何能放网页的地方。

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { html } from '../lib/html.js'
 
-const DATA = { '/awards/': 'awards', '/archives/': 'moments', '/link/': 'links' }
+const DATA = { '/awards/': 'awards', '/archives/': 'moments', '/link/': 'links', '/projects/': 'projects' }
 const plain = (href, cookie) => html`<p class="edit"><a href="${href}" target="_blank" rel="noopener"${cookie && html` data-owner="${cookie}" hidden`}>编辑</a></p>${cookie && html`<script src="/assets/edit.js"></script>`}`
 
 export default {
@@ -17,7 +17,9 @@ export default {
       const post = site.posts.find(p => p.url === page)
       if (post) return !post.locked && `edit=${encodeURIComponent(post.id)}`
       if (site.updates?.url === page) return 'edit=page:updates'
-      if (site.projects?.some(p => p.page && p.url === page)) return 'data=projects'
+      // 项目单独写了正文 content/pages/project-id.md 的，去改正文
+      const project = site.projects?.find(p => p.page && p.url === page)
+      if (project) return Object.hasOwn(site.single, `project-${project.id}`) ? `edit=page:project-${encodeURIComponent(project.id)}` : 'data=projects'
       const name = page.slice(1, -1)
       return Object.hasOwn(site.single, name) ? `edit=page:${encodeURIComponent(name)}` : DATA[page] && `data=${DATA[page]}`
     }

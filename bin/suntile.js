@@ -13,7 +13,7 @@ suntile init 文件夹      拿示例开一个新网站
 suntile dev              边改边看，http://localhost:4000
 suntile new 标题         写新文章
 suntile build            生成到 dist/，加 --drafts 带上草稿
-suntile check            上线前检查：加密文章有没有漏、链接有没有断
+suntile check            上线前检查：加密文章有没有漏、链接有没有断、样式名有没有撞
 suntile compare 旧的     拿 dist/ 和另一次生成的比，看哪些文件变了`
 
 const root = process.cwd(), [what, ...rest] = process.argv.slice(2), words = rest.filter(one => !one.startsWith('--'))

@@ -64,6 +64,8 @@ test('编辑：每种页面去对的地方，加密的没有；写了 cookie 就
   assert.deepEqual(['/posts/tomato/', '/updates/', '/archives/', '/projects/watering/', '/posts/hush/', '/about/', '/', '/404.html'].map(to), ['edit=tomato', 'edit=page:updates', 'data=moments', 'data=projects', '', '', '', ''])
   assert.match(out(root, 'posts/tomato/index.html'), /data-owner="owner=1" hidden/)
   assert.doesNotMatch(out(root, 'posts/hush/index.html'), /admin\.example\.com/)
+  const { site: two } = await make(make_({ edit: { url: 'https://admin.example.com' }, projects: {} }, { 'content/pages/project-watering.md': '---\ntitle: 浇水提醒\n---\n正文\n' }))
+  assert.match(two.editing('/projects/watering/'), /#edit=page:project-watering$/)
   await assert.rejects(build(make_({ edit: {} })), /edit：要写 url/)
 })
 
@@ -108,4 +110,13 @@ test('主题画了的，用主题的样子，朴素的脚本不带', async () =>
   assert.match(out(root, 'index.html'), /篇哦/)
   assert.ok(!has(root, 'assets/stats.js') && !has(root, 'assets/play.css') && has(root, 'assets/play.js'))
   assert.deepEqual(check(root).wrong, [])
+})
+
+test('样式名撞了要报错：同一张表、小插件和主题之间都查得出；补充写法不算', async () => {
+  const theme = css => `import * as plain from 'PLAIN'\nexport * from 'PLAIN'\nexport const assets = () => ({ ...plain.assets(), 'site.css': ${JSON.stringify(css)} })`.replaceAll('PLAIN', path.join(import.meta.dirname, '../theme/index.js'))
+  const wrong = async css => { const root = make_({ arcade: {} }, { 'theme/index.js': theme(css) }); await build(root); return check(root).wrong }
+  const fine = '/* .a { } */\n.a { color: red }\n.b, .a { margin: 0 }\n.a:hover { }\n.x .a { }\n@media (width > 9px) {\n.a { color: blue }\n}\n.q::after { content: "} .a {" }\n.c { top: 0 } .c { left: 0 }\n'
+  assert.deepEqual(await wrong(fine), [])
+  assert.deepEqual(await wrong(`${fine}.a { display: grid }`), ['样式名 .a 写了不止一处：assets/site.css 第 2 行、assets/site.css 第 11 行。是两样东西就换个名字，是一样的就并成一条'])
+  assert.match((await wrong('.pills { color: red }')).join(), /样式名 \.pills 写了不止一处：assets\/site\.css 第 1 行、assets\/play\.css 第 \d+ 行/)
 })
