@@ -12,7 +12,7 @@ export default {
 ${projects.length ? `
 ## 项目
 
-${projects.map(p => `- [${p.full}](${p.url?.startsWith('/') ? url : ''}${p.url}): ${p.tagline}。${p.detail}`).join('\n')}
+${projects.map(p => `- [${p.full}](${p.url.startsWith('/') ? url : ''}${p.url})${p.say && `: ${p.say}`}`).join('\n')}
 ` : ''}
 ## 文章
 

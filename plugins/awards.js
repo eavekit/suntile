@@ -9,8 +9,8 @@ export default {
     site.awards = won.filter(shown)
     // 同一场比赛的两个奖并成一条
     const dated = Map.groupBy(won.filter(item => String(item.date ?? '').length > 4), item => `${item.date}${item.name}`)
-    site.line.push(...[...dated.values()].map(([item, ...more]) => ({ date: item.date, kind: '比赛', title: `${item.name} ${[item, ...more].map(one => one.prize).join('、')}`, url: shown(item) ? `/awards/#${item.id}` : item.url, flag: item.flag })))
-    if (site.awards.length) site.find.push({ t: '奖项', k: '', s: '', x: site.awards.map(item => `${item.name} ${item.prize}`).join('，'), u: '/awards/' })
+    site.line.push(...[...dated.values()].map(([item, ...more]) => ({ date: item.date, kind: '比赛', title: [item.name, [item, ...more].map(one => one.prize).filter(Boolean).join('、')].filter(Boolean).join(' '), url: shown(item) ? `/awards/#${item.id}` : item.url || '/awards/', flag: item.flag })))
+    if (site.awards.length) site.find.push({ t: '奖项', k: '', s: '', x: site.awards.map(item => [item.name, item.prize].filter(Boolean).join(' ')).join('，'), u: '/awards/' })
   },
   pages: site => ({ '/awards/': site.view('awards', () => ({
     title: '奖项', url: '/awards/', description: '参加比赛拿过的奖。',

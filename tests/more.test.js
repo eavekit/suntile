@@ -70,6 +70,18 @@ test('版本：写了的照写，没写的加一，跟着更新记录走；versi
   assert.doesNotMatch(out(none, 'index.html'), /class="version"/)
 })
 
+test('项目和奖项少填几样，不会漏出 undefined，也没有空链接', async () => {
+  const root = make_({ projects: {}, awards: {}, timeline: {}, search: {}, markdown: {} }, {
+    'data/projects.yml': '- { id: a, name: 甲, since: 2025-01-01 }\n- { id: b, name: 乙, tagline: 一句话, since: 2025-01-02, page: true }\n- { id: c, name: 丙, since: 2025-01-03, only: 时间线 }\n- { id: d, name: 丁 }\n',
+    'data/awards.yml': '- { date: 2025-05, group: 校级, name: 小比赛, only: 时间线 }\n- { date: 2025-06, group: 校级, name: 大比赛 }\n'
+  })
+  await build(root)
+  for (const file of ['index.html', 'archives/index.html', 'projects/index.html', 'projects/b/index.html', 'awards/index.html', 'search.json', 'llms.txt']) assert.doesNotMatch(out(root, file), /undefined|href=""/, file)
+  assert.match(out(root, 'archives/index.html'), /href="\/awards\/">小比赛<[\s\S]*href="\/projects\/#a">甲</)
+  assert.match(out(root, 'projects/index.html'), /<li id="a">甲/)
+  assert.deepEqual(check(root).wrong, [])
+})
+
 test('这里写错了：没装评论、关了评论、加密的都没有', async () => {
   const root = make_({ comments: { server: 'https://c.example.com' }, share: {}, wrong: {} }, { 'content/posts/q.md': post('安静', 'abbrlink: quiet\ncomments: false\n'), 'content/posts/s.md': LOCKED })
   await build(root)

@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.5.0.tgz init mysite
+npx ./suntile-0.5.1.tgz init mysite
 cd mysite
-npm install ../suntile-0.5.0.tgz
+npm install ../suntile-0.5.1.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -68,7 +68,7 @@ abbrlink: tomato
 | `sitemap` | 给搜索引擎的地址表和 `robots.txt` | |
 | `markdown` | 每篇的 Markdown 原文，和目录 `/llms.txt` | |
 | `search` | 搜索用的 `/search.json` | |
-| `projects` | 项目和它们的单独一页 | `data/projects.yml` |
+| `projects` | 项目 `/projects/`，和它们的单独一页 | `data/projects.yml` |
 | `awards` | 奖项墙 `/awards/` | `data/awards.yml` |
 | `timeline` | 时间线 `/archives/` | `data/moments.yml` |
 | `links` | 友链 `/link/` | `data/links.yml` |

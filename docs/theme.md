@@ -27,7 +27,7 @@
 | 名字 | 除 `site` 外还收到 | 画什么 |
 | --- | --- | --- |
 | `project` | 一个项目 | 项目页 |
-| `awards`、`timeline`、`links` | | 奖项墙、时间线、友链 |
+| `projects`、`awards`、`timeline`、`links` | | 项目的总页、奖项墙、时间线、友链。`/projects/` 也可以由主题的 `pages` 画，每个项目要有 `id`，没有单独一页也没有仓库的会指到那里 |
 | `updates` | `{ url, page, years }` | 更新记录。`years` 里一年一项，有 `days`，每天有 `day`、`date`、`items`，写了版本的还有 `version`（装了小插件 `version` 就每天都有），每条是 `{ html, kind }`，`kind` 是 `add`、`cut` 或 `fix` |
 | `version` | 最新的版本，比如 `2.0` | 页脚里的版本，点了去更新记录。`site.version` 也是它 |
 | `calendar` | 一年一项的列表 | 发布日历。`weeks` 列，每列七天；`days` 里每个发了文章的日子有 `seat: [列, 行]` 和 `posts`，`months` 是每个月写在第几列 |
