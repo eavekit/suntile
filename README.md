@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.3.0.tgz init mysite
+npx ./suntile-0.3.1.tgz init mysite
 cd mysite
-npm install ../suntile-0.3.0.tgz
+npm install ../suntile-0.3.1.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -122,7 +122,7 @@ console: |
   你也喜欢翻控制台？
 ```
 
-公告在起止日期里才出现，两头都算，按北京时间。访客关掉后不再出现，换了内容或链接会再出现一次。都是纯文字，写不进网页代码。
+公告在起止日期里才出现，两头都算，按北京时间。每位访客只看到一次，换了内容或链接才会再出现一次。都是纯文字，写不进网页代码。
 
 改了要重新生成、重新上线才看得到。想自己写一个，看[怎么写小插件](docs/plugins.md)；想加一个游戏，看[怎么写游戏](docs/games.md)；想换样子，看[怎么写主题](docs/theme.md)。
 

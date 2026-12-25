@@ -228,16 +228,25 @@ test('公告：地址、日期、字数写错就停下，说出是哪一项', as
   await assert.rejects(build(words({ console: { a: 1 } })), /console/)
 })
 
-test('公告：起止两天都算在内，按北京时间；关掉后不再出现，换了内容会再出现，禁了存储也能关', () => {
+test('公告：起止两天都算在内，按北京时间；每位访客只看到一次，换了内容才再来；记不下来时只在进站那一页', () => {
   const code = fs.readFileSync(path.join(import.meta.dirname, '../plugins/words/notice.js'), 'utf8')
-  const open = (now, dataset, store) => {
-    let shut; const box = { hidden: true, dataset, querySelector: () => ({ addEventListener: (_, run) => { shut = run } }) }, clock = class extends Date { static now() { return Date.parse(now) } }
-    vm.runInNewContext(code, { Date: clock, localStorage: store, document: { querySelector: () => box } }); return { box, shut }
+  const open = (now, dataset, store, { referrer = '', type = 'navigate', state = 'visible' } = {}) => {
+    const on = {}, box = { hidden: true, dataset, querySelector: () => ({ addEventListener: (_, run) => { on.shut = run } }) }, clock = class extends Date { static now() { return Date.parse(now) } }
+    const document = { referrer, visibilityState: state, querySelector: () => box, addEventListener: (_, run) => { on.see = run }, removeEventListener: () => { on.see = null } }
+    vm.runInNewContext(code, { Date: clock, document, location: { origin: 'https://e.com' }, performance: { getEntriesByType: () => [{ type }] }, addEventListener: (_, run) => { on.leave = run }, ...(store && { localStorage: store }) }); return { box, on, document }
   }
-  const set = { notice: 'one', from: '2026-05-01', to: '2026-05-09' }, seen = (now, more = {}, store = memory()) => !open(now, { ...set, ...more }, store).box.hidden
+  const set = { notice: 'one', from: '2026-05-01', to: '2026-05-09' }, day = '2026-05-02T00:00Z', seen = (now, more = {}, store = memory(), how) => !open(now, { ...set, ...more }, store, how).box.hidden
   assert.deepEqual(['2026-04-30T23:59+08:00', '2026-05-01T00:00+08:00', '2026-05-09T23:59+08:00', '2026-05-10T00:00+08:00'].map(now => seen(now)), [false, true, true, false])
   assert.ok(seen('2030-01-01T00:00Z', { from: '', to: '' }))
-  const store = memory(), one = open('2026-05-02T00:00Z', set, store); one.shut(); assert.ok(one.box.hidden)
-  assert.ok(!seen('2026-05-02T00:00Z', {}, store)); assert.ok(seen('2026-05-02T00:00Z', { notice: 'two' }, store))
-  const none = open('2026-05-02T00:00Z', set, { getItem() { throw new Error('no') }, setItem() { throw new Error('no') } }); assert.ok(!none.box.hidden); none.shut(); assert.ok(none.box.hidden)
+  // 没点关，下一页、刷新也不再有；还没到日子的不算看过；换了内容，刷新一下就看得到
+  const store = memory()
+  assert.deepEqual([seen('2026-04-01T00:00Z', {}, store), seen(day, {}, store), seen(day, {}, store), seen(day, {}, store, { type: 'reload' }), seen(day, { notice: 'two' }, store, { type: 'reload' }), seen(day, { notice: 'two' }, store)], [false, true, false, false, true, false])
+  const one = open(day, set, memory()); one.on.shut(); assert.ok(one.box.hidden)
+  const left = open(day, set, memory()); left.on.leave(); assert.ok(left.box.hidden)
+  // 后台开的标签，切过去才算看过
+  const both = memory(), back = open(day, set, both, { state: 'hidden' }); assert.ok(back.box.hidden); assert.deepEqual(both.all, {})
+  back.document.visibilityState = 'visible'; back.on.see(); assert.ok(!back.box.hidden); assert.ok(!seen(day, {}, both))
+  // 整个被禁、能读不能写、写了不留，都只在进站那一页
+  const no = () => { throw new Error('no') }
+  for (const bad of [null, { getItem: no, setItem: no }, { getItem: () => null, setItem: no }, { getItem: () => null, setItem() {} }]) assert.deepEqual([{}, { referrer: 'https://other.com/' }, { referrer: 'https://e.com/a/' }, { type: 'reload' }, { type: 'back_forward' }].map(how => seen(day, {}, bad, how)), [true, true, false, false, false])
 })
