@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { test } from 'node:test'
+import { build } from '../lib/build.js'
+import { check } from '../lib/check.js'
+import { config, out, site } from './helper.js'
+
+const root = path.join(import.meta.dirname, '..'), text = file => fs.readFileSync(path.join(root, file), 'utf8')
+
+test('说明里的书单小插件能跑', async () => {
+  const code = text('docs/plugins.md').match(/```js\n([\s\S]*?)```/)[1].replace("'suntile'", `'${path.join(root, 'index.js')}'`)
+  const one = site({ 'plugins/books.js': code, 'data/books.yml': '- { name: 齐民要术 }', 'data/site.yml': config({ books: {} }) })
+  await build(one)
+  assert.match(out(one, 'books/index.html'), /<h1>读过的书<\/h1><ul><li>齐民要术<\/li>/)
+  assert.deepEqual(check(one).wrong, [])
+})
+
+test('自带的小插件都写进了说明，说明里的文件都在', () => {
+  const readme = text('README.md')
+  for (const name of fs.readdirSync(path.join(root, 'plugins')).filter(name => name.endsWith('.js'))) assert.ok(readme.includes(`| \`${name.slice(0, -3)}\` |`), name)
+  for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
+})

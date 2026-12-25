@@ -1,0 +1,23 @@
+{
+  "name": "suntile",
+  "version": "0.1.0",
+  "description": "明瓦：屋檐的静态网站生成器",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "suntile": "bin/suntile.js" },
+  "exports": {
+    ".": "./index.js",
+    "./markdown": "./lib/markdown.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["bin", "docs", "example", "index.js", "lib", "plugins", "theme"],
+  "scripts": { "test": "node --test" },
+  "dependencies": {
+    "highlight.js": "11.11.1",
+    "js-yaml": "4.3.3",
+    "katex": "0.19.1",
+    "markdown-it": "14.3.3",
+    "sharp": "0.35.6"
+  }
+}

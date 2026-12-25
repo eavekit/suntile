@@ -1,0 +1,2 @@
+# page: true 的有自己的一页，没写的点开是 repo
+- { id: watering, name: 浇水提醒, tagline: 土干了就叫我, detail: 一块小板子加一个传感器, since: 2025-05-01, page: true }

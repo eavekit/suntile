@@ -1,0 +1,32 @@
+name: check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: 提交里不带自动加的署名
+        run: "! git log --format='%h %an %ae %cn %ce %B' | grep -inE 'co-authored-by|generated (by|with)|claude|anthropic'"
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - name: 装上安装包，从头开一个新网站
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          npx --yes ./suntile-*.tgz init mysite
+          cd mysite
+          npm install ../suntile-*.tgz
+          npm run build
+          npm run check

@@ -1,0 +1,85 @@
+# 怎么写小插件
+
+一个小插件是一个文件，放在网站的 `plugins/名字.js`，在 `data/site.yml` 的 `plugins` 里写上名字就装好了。它只在生成网页时运行，不在访客的浏览器里，也不在服务器上一直开着。
+
+```js
+// plugins/books.js：读 data/books.yml，多一页书单
+import { html } from 'suntile'
+
+export default {
+  name: 'books', title: '书单', protocol: '0.1',
+  options: { heading: '读过的书' },
+  read(site) { site.books = site.data('books') },
+  pages: (site, { heading }) => ({
+    '/books/': site.view('books', () => ({
+      title: heading, url: '/books/',
+      body: html`<h1>${heading}</h1><ul>${site.books.map(book => html`<li>${book.name}</li>`)}</ul>`
+    }))
+  })
+}
+```
+
+## 四步
+
+用不到的不写。每一步都收到 `site` 和自己的设置。
+
+| 步骤 | 什么时候 | 做什么 |
+| --- | --- | --- |
+| `read(site, set)` | 文章读完以后 | 读自己的数据，放在 `site` 上；往 `site.line`、`site.find` 里加 |
+| `pages(site, set)` | 全部 `read` 完以后 | 返回 `{ 地址: 网页 }` |
+| `slots` | 主题画到那个位置时 | `{ 位置: (site, set, ...) => 一块网页 }` |
+| `files(site, set, pages)` | 页面都有了以后 | 返回 `{ 文件: 内容 }`，例如 `atom.xml` |
+
+按 `site.yml` 里写的先后运行。要用别人数据的，写在它后面。
+
+`html` 会把插进去的文字转义，确定安全的网页片段才用 `raw`。
+
+## `site` 上有什么
+
+| 名字 | 内容 |
+| --- | --- |
+| `config` | `data/site.yml` |
+| `data(名字)` | `data/名字.yml`，没有这个文件时是空的列表 |
+| `posts`、`open`、`recent` | 全部文章、不含加密的、再去掉置顶的。要列给别人看的都用 `open`，加密文章的正文不在 `site` 里 |
+| `single` | `content/pages/` 里的单页 |
+| `line` | 时间线，加 `{ date, kind, title, url }` |
+| `find` | 搜索里除文章以外的，加 `{ t: 标题, k: 关键词, s: 摘要, x: 正文, u: 地址 }`，`first: true` 排在文章前面 |
+| `has(名字)` | 某个小插件装了没有 |
+| `view(名字, 朴素的)` | 一整页。主题的 `views` 里画了就用主题的，没画就把后面那份放进主题的外壳 |
+| `part(名字, 朴素的)` | 同上，是页面里的一块 |
+
+小插件只管数据和地址，长什么样交给主题。自带一份朴素的，换到没画过它的主题上也能看。
+
+## 位置
+
+| 位置 | 在哪 | 另外收到 |
+| --- | --- | --- |
+| `head` | 每一页的 `<head>` 里 | |
+| `post.end` | 文章末尾 | 这篇文章 |
+| `message.end` | 留言板末尾，自带主题里每个单页都有 `文件名.end` | |
+
+## 写错了会怎样
+
+名字、设置、步骤写错，协议版本不对，或者两个小插件要生成同一个地址，生成时就停下并说出是哪个，上一次生成的不会被清掉。关掉一个小插件以后，别处还有指向它的链接，`suntile check` 会列出来。
+
+## 和后台配对
+
+要实时的功能，例如评论，后台那一半是[屋檐](https://github.com/eavekit/eavekit)的插件，网站这一半只是一段去取数据的脚本。评论的脚本放在 `theme/scripts/comments-名字.js`，把 `adapter` 写成那个名字。它默认导出一个函数，收到后端网址，返回：
+
+| 函数 | 返回 |
+| --- | --- |
+| `list(path, before)` | `{ open, count, items, next }`，`open` 是假就把整块收起来 |
+| `submit({ path, parent, root, nick, mail, link, text, website })` | `{ id, state }`，`state` 是 `public` 或 `pending` |
+| `counts(paths)` | `{ 地址: 几条 }` |
+
+每条评论是 `{ id, nick, link, html, time, owner, pending, replies }`。`html` 来自别人，主题显示之前要过滤。
+
+## 用别人的
+
+别人的小插件是一个安装包时，在 `plugins/名字.js` 里转一下：
+
+```js
+export { default } from '那个包'
+```
+
+它能读到你整个网站文件夹，装之前看一遍代码，版本写死。

@@ -1,0 +1,22 @@
+# 全站设置
+url: https://example.com
+title: 小满的院子
+description: 种菜、修东西，偶尔写点代码。
+since: 2025
+
+# 小插件：写上就有，写 false 就关掉。时间线放在往里面加东西的后面
+plugins:
+  feed: {}
+  sitemap: {}
+  markdown: {}
+  search: {}
+  projects: {}
+  awards: false
+  timeline: {}
+  links: {}
+  # 装好收评论的后端再打开：comments: { adapter: twikoo, server: https://你的地址 }
+  comments: false
+
+# 页脚
+links:
+  - { name: 订阅, url: /atom.xml }

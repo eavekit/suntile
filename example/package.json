@@ -1,0 +1,12 @@
+{
+  "name": "my-site",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "suntile dev",
+    "new": "suntile new",
+    "build": "suntile build",
+    "check": "suntile check"
+  }
+}
