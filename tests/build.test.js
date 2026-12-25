@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 import { build } from '../lib/build.js'
-import { check } from '../lib/check.js'
+import { check, walk } from '../lib/check.js'
 import { compare } from '../lib/compare.js'
 import { create, init } from '../lib/new.js'
 import { config, has, out, post, site } from './helper.js'
@@ -69,6 +69,30 @@ test('写坏了会说是哪个文件第几行，不带里面的内容；加密�
   assert.match(await wrong('content/pages/about.md', '---\ntitle: 关于: 我\n---\n正文\n'), /^content\/pages\/about\.md 第 2 行写得不对/)
   assert.equal(await wrong('content/posts/a.md', SECRET.replace('abbrlink', ' abbrlink')), 'content/posts/a.md：开头那段写得不对')
   assert.equal(await wrong('content/posts/a.md', post('甲').replace('2026-01-02', '昨天')), 'content/posts/a.md：date 要写成 2026-01-31 这样')
+})
+
+test('写了 password 就不会当成没加密：读不成文字的、空的都停下，只说是哪一篇', async () => {
+  const file = 'content/posts/s.md', at = 'content/posts/s.md：', quote = `${at}password 要写成两边加引号的文字，不能空着`
+  const run = async (line, options) => { const root = site({ [file]: SECRET.replace(/^password:.*$/m, () => line) }); try { await build(root, options); return root } catch (error) { assert.ok(!has(root, 'index.html')); return error.message } }
+  for (const value of ['0000', '0', 'false', 'true', '', '""', "'  '", 'null', '~', '12345678', '1e5', '0x1f', '1.50', '[]', '[悄悄话]', '{ a: 悄悄话 }', '\n  - 悄悄话', '|\n']) assert.equal(await run(`password: ${value}`), quote, value)
+  // 草稿、跳过加密文章的预览也一样
+  assert.equal(await run('draft: true\npassword: 0000'), quote)
+  assert.equal(await run('password: 0000', { locked: false }), quote)
+  for (const key of ['Password', 'PASSWORD', '"password "', 'pass\u200bword', '\u2060password', 'ｐａｓｓｗｏｒｄ']) assert.equal(await run(`${key}: 悄悄话悄悄话`), `${at}要加密的话，password 用半角小写，前后不留空`)
+  // 缩进错了，跑到别的里面去了
+  for (const value of ['categories:\n  password: 悄悄话悄悄话', 'categories:\n  - password: 悄悄话悄悄话', 'categories: [{ a: { Password: 悄悄话悄悄话 } }]', 'description: |\n  说明\n  password: 悄悄话悄悄话', '<<: { password: 悄悄话悄悄话 }', 'categories:\n  pass\u200bword： 悄悄话悄悄话']) assert.equal(await run(value), `${at}password 要单独写一行，前面不缩进`, value)
+  // 整段写成列表
+  await assert.rejects(build(site({ [file]: '---\n- title: 悄悄话\n- password: "0000"\n---\n谁都不该看到\n' })), { message: `${at}开头那段要写成 名字: 内容` })
+  await assert.rejects(build(site({ 'content/pages/s.md': '---\ntitle: 悄悄话\npassword: "00000000"\n---\n谁都不该看到\n' })), { message: 'content/pages/s.md：单页不能加密，要加密就写成文章' })
+  // 只是提到这个词的，照样公开
+  assert.doesNotMatch(out(await run('description: 忘了 password 怎么办，password 是什么'), 'posts/hush/index.html'), /id="sealed"/)
+  // 加了引号的 0000、false 照样加密
+  for (const value of ['"0000"', "'false'", '悄悄话悄悄话悄悄']) {
+    const root = await run(`password: ${value}`)
+    assert.match(out(root, 'posts/hush/index.html'), /id="sealed"/, value)
+    for (const one of walk(path.join(root, 'dist'))) assert.ok(!fs.readFileSync(path.join(root, 'dist', one), 'utf8').includes('谁都不该'), one)
+    assert.deepEqual(check(root).wrong, [])
+  }
 })
 
 test('比较：加密文章每次密文不同也算一样，改过的认得出来', async () => {

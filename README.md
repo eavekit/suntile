@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.5.2.tgz init mysite
+npx ./suntile-0.5.3.tgz init mysite
 cd mysite
-npm install ../suntile-0.5.2.tgz
+npm install ../suntile-0.5.3.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -57,7 +57,7 @@ abbrlink: tomato
 | `description` | 摘要 |
 | `sticky` | 置顶，写 `true` 或数字，数字大的在前。只管排在文章列表最前面，RSS、时间线、搜索里和普通文章一样；加密文章不能置顶 |
 | `project` | 写的是哪个项目，填 `data/projects.yml` 里的 id |
-| `password` | 加密。网页里只有密文，访客输对密码才在自己的浏览器里解开。密码要 8 位以上，短了能试出来 |
+| `password` | 加密。网页里只有密文，访客输对密码才在自己的浏览器里解开。密码两边加引号，要 8 位以上，短了能试出来。单独写一行，前面不缩进。写了却是空的，或者没加引号被读成了数字，会停下来不生成 |
 | `comments: false` | 这篇不放评论框 |
 
 ## 小插件
