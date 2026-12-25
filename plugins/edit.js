@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { html } from '../lib/html.js'
 
-const DATA = { '/awards/': 'awards', '/archives/': 'moments', '/link/': 'links', '/projects/': 'projects' }
+const DATA = { '/awards/': 'awards', '/archives/': 'moments', '/link/': 'links', '/projects/': 'projects', '/sponsor/': 'sponsor' }
 const plain = (href, cookie) => html`<p class="edit"><a href="${href}" target="_blank" rel="noopener"${cookie && html` data-owner="${cookie}" hidden`}>编辑</a></p>${cookie && html`<script src="/assets/edit.js"></script>`}`
 
 export default {

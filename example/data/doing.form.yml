@@ -1,0 +1,16 @@
+# doing.yml 有哪些字段，写法见明瓦的 docs/admin.md
+title: 正在做
+groups:
+  - group: 正在做
+    fields:
+      - { key: show, name: 显示这一块, kind: switch }
+      - key: items
+        name: 正在做的
+        kind: list
+        most: 6
+        fields:
+          - { key: name, name: 名字, kind: line, most: 16, must: true }
+          - { key: show, name: 显示, kind: switch }
+          - { key: text, name: 是什么, kind: line, most: 60 }
+          - { key: step, name: 做到哪一步, kind: line, most: 40 }
+          - { key: url, name: 链接, kind: url }

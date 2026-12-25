@@ -5,7 +5,7 @@ import { html, raw } from '../lib/html.js'
 import { pathUrl, tagUrl } from '../lib/posts.js'
 
 const NAMES = { about: '关于', message: '留言板', updates: '更新记录' }
-const nav = ({ config, single, has, ...site }) => config.menu ?? [{ name: '标签', url: '/tags/' }, ...(has('timeline') ? [{ name: '时间线', url: '/archives/' }] : []), ...(has('awards') ? [{ name: '奖项', url: '/awards/' }] : []), ...(site.links?.length ? [{ name: '友链', url: '/link/' }] : []), ...(site.updates ? [{ name: NAMES.updates, url: site.updates.url }] : []), ...Object.keys(NAMES).filter(name => single[name]).map(name => ({ name: NAMES[name], url: `/${name}/` })), ...(has('search') ? [{ name: '搜索', url: '/search/' }] : []), ...(site.arcade ? [{ name: site.arcade.title, url: site.arcade.url }] : [])]
+const nav = ({ config, single, has, ...site }) => config.menu?.filter(({ url }) => !site.off.has(url)) ?? [{ name: '标签', url: '/tags/' }, ...(has('timeline') ? [{ name: '时间线', url: '/archives/' }] : []), ...(has('awards') ? [{ name: '奖项', url: '/awards/' }] : []), ...(site.links?.length ? [{ name: '友链', url: '/link/' }] : []), ...(site.updates ? [{ name: NAMES.updates, url: site.updates.url }] : []), ...Object.keys(NAMES).filter(name => single[name]).map(name => ({ name: NAMES[name], url: `/${name}/` })), ...(has('search') ? [{ name: '搜索', url: '/search/' }] : []), ...(site.arcade ? [{ name: site.arcade.title, url: site.arcade.url }] : [])]
 
 // 小插件自带的样子也放进这个外壳里
 export const layout = ({ title, url, description, body, head }, site) => {
@@ -62,7 +62,7 @@ export const pages = site => {
   const kinds = [...group(posts, p => p.path.map((_, i) => pathUrl(p.path, i)))].map(([url, items]) => [url, items[0][1].path.find((_, i) => pathUrl(items[0][1].path, i) === url), items.map(([, p]) => p)])
   const some = ([url, name, items]) => [url, layout({ title: name, url, description: `${name}，共 ${items.length} 篇。`, body: html`<h1>${name}</h1>${list(items)}` }, site)]
   return {
-    '/': layout({ title: config.title, url: '/', description: config.description, body: html`${config.description && html`<p class="lead">${config.description}</p>`}${site.slot('home.start')}${site.projects?.length > 0 && html`<h2>项目</h2><ul>${site.projects.map(p => html`<li><a href="${p.url}">${p.full}</a> ${p.tagline}</li>`)}</ul>`}<h2>文章</h2>${site.slot('list.start')}${list([...pinned, ...posts.filter(p => !pinned.includes(p))], pinned)}` }, site),
+    '/': layout({ title: config.title, url: '/', description: config.description, body: html`${config.description && html`<p class="lead">${config.description}</p>`}${site.slot('home.start')}${site.projects?.length > 0 && html`<h2>项目</h2><ul>${site.projects.map(p => html`<li><a href="${p.url}">${p.full}</a> ${p.tagline}</li>`)}</ul>`}<h2>文章</h2>${site.slot('list.start')}${list([...pinned, ...posts.filter(p => !pinned.includes(p))], pinned)}${site.slot('home.end')}` }, site),
     ...Object.fromEntries(posts.map(p => [p.url, post(p, site)])),
     '/tags/': layout({ title: '标签', url: '/tags/', body: html`<h1>标签</h1><p class="tags">${tags.map(([url, name, items]) => html`<a href="${url}">${name} <small>${items.length}</small></a> `)}</p>` }, site),
     ...Object.fromEntries(tags.map(some)), ...Object.fromEntries(kinds.map(some)),

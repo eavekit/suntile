@@ -1,0 +1,4 @@
+# 还没做完的东西，放在首页。show 写 true 才出现
+show: true
+items:
+  - { name: 雨水桶, show: true, text: 接屋檐水浇菜。, step: 桶买好了，还差水管。 }

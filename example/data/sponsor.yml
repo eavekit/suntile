@@ -1,0 +1,6 @@
+# 赞助页，和写项目的文章末尾请人点 Star 的那句。show 写 true 才有 /sponsor/
+show: false
+text: 觉得有用的话，请我喝杯茶。
+ways: []
+people: []
+star_show: false

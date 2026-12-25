@@ -25,13 +25,15 @@ plugins:
   words: {}
   # 随便看一篇：新的多抽，看过的先不抽
   random: {}
-  # 顶上放不下的入口
-  side:
-    groups:
-      - name: 逛逛
-        links:
-          - { name: 时间线, url: /archives/ }
-          - { name: 订阅, url: /atom.xml }
+  # 自己加的单页和面板，写在 content/pages，开头写 type
+  pages: {}
+  panels: {}
+  # 顶上放不下的入口，写在 data/side.yml
+  side: {}
+  # 还没做完的东西，写在 data/doing.yml
+  doing: {}
+  # 赞助页，写在 data/sponsor.yml
+  sponsor: {}
   # 游戏机，要哪几个就写哪几个
   arcade: { games: { sun: {}, life: {}, roof: {} } }
   # 能在后台改文章的话：edit: { url: https://后台地址 }

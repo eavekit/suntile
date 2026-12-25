@@ -73,7 +73,7 @@ test('编辑：每种页面去对的地方，加密的没有；写了 cookie 就
 })
 
 test('近况和侧边栏空着就不出现，侧边栏写错会说', async () => {
-  const root = make_({ now: {}, side: {} })
+  const root = make_({ now: {}, side: { groups: [] } })
   await build(root)
   assert.doesNotMatch(out(root, 'index.html'), /class="(note now|side)"/)
   await assert.rejects(build(make_({ side: { groups: [{ name: '逛' }] } })), /side：groups/)

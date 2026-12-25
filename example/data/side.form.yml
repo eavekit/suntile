@@ -1,0 +1,13 @@
+# side.yml 有哪些字段，写法见明瓦的 docs/admin.md
+title: 侧边栏
+groups:
+  - group: 侧边栏
+    fields:
+      - key: links
+        name: 入口
+        kind: list
+        most: 60
+        fields:
+          - { key: group, name: 哪一组, kind: line, most: 10, must: true, help: 一样的排在一起，先出现的组在前 }
+          - { key: name, name: 名字, kind: line, most: 12, must: true }
+          - { key: url, name: 链接, kind: url, must: true }

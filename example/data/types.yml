@@ -1,0 +1,17 @@
+# 特殊类型的文章：content/pages 里的文件，开头写 type。这里说每种有哪些字段，后台照它画编辑页，写法见明瓦的 docs/admin.md
+- type: page
+  name: 单页
+  help: 自己有一页，地址就是文件名
+  fields:
+    - { key: foot, name: 页脚放一个链接, kind: switch }
+    - { key: side, name: 放进侧边栏哪一组, kind: line, most: 10, help: 空着就不放 }
+    - { key: order, name: 排第几, kind: number, help: 小的在前 }
+- type: panel
+  name: 面板
+  help: 嵌在别的页面里的一块
+  fields:
+    - { key: where, name: 放在哪, kind: pick, choices: [首页, 文章末尾, 留言板, 侧边栏, 每一页], must: true }
+    - { key: order, name: 排第几, kind: number, help: 小的在前 }
+    - { key: bare, name: 不显示标题, kind: switch }
+    - { key: url, name: 链接, kind: url }
+    - { key: link, name: 链接上的字, kind: line, most: 12, default: 看看 }

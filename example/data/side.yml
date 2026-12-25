@@ -1,0 +1,4 @@
+# 顶上放不下的入口
+links:
+  - { group: 逛逛, name: 时间线, url: /archives/ }
+  - { group: 逛逛, name: 订阅, url: /atom.xml }

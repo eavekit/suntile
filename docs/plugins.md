@@ -41,7 +41,11 @@ export default {
 | `config` | `data/site.yml` |
 | `data(名字)` | `data/名字.yml`，没有这个文件时是空的列表 |
 | `posts`、`open`、`pinned` | 全部文章、不含加密的、其中置顶的，前两样新的在前，置顶的数字大的在前。`recent` 和 `open` 一样，留给以前的写法。要列给别人看的都用 `open`，加密文章的正文不在 `site` 里 |
+| `form(名字)` | 照 `data/名字.form.yml` 查过、填好默认值的 `data/名字.yml`，看[这里](admin.md) |
 | `single` | `content/pages/` 里的单页 |
+| `special` | 别的特殊类型的文章，`{ 类型: [...] }` |
+| `off` | 停用了的地址，是一个 `Set`，指过去的链接别画 |
+| `drawn` | 主题已经画了的地址，也是 `Set`，`pages` 那一步才有 |
 | `line` | 时间线，加 `{ date, kind, title, url }` |
 | `find` | 搜索里除文章以外的，加 `{ t: 标题, k: 关键词, s: 摘要, x: 正文, u: 地址 }`，`first: true` 排在文章前面 |
 | `hidden` | 不想让搜索引擎收的地址，往里加 |
@@ -60,11 +64,14 @@ export default {
 | `page.end` | 每一页正文后面 | 这一页的地址 |
 | `page.foot` | 页脚里 | 这一页的地址 |
 | `home.start` | 首页开头 | |
+| `home.end` | 首页末尾 | |
+| `about.end` | 关于页末尾，自带主题里每个单页都有 `文件名.end` | |
+| `side.end` | 侧边栏末尾 | 这一页的地址 |
 | `list.start` | 文章列表上面 | |
 | `post.start` | 文章正文前面 | 这篇文章 |
 | `post.acts` | 文章末尾那一排按钮 | 这篇文章 |
 | `post.end` | 文章末尾 | 这篇文章 |
-| `message.end` | 留言板末尾，自带主题里每个单页都有 `文件名.end` | |
+| `message.end` | 留言板末尾 | |
 
 主题可以只留一部分位置，没留的就不出现。文章是加密的，`p.locked` 是真；正在给加密文章排里面那层时，`p.opened` 是真，这两种都别放按钮和脚本。
 

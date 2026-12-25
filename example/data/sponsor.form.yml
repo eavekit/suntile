@@ -1,0 +1,31 @@
+# sponsor.yml 有哪些字段，后台照这里画表单，生成网站时也照它查。写法见明瓦的 docs/admin.md
+title: 赞助
+groups:
+  - group: 赞助页
+    fields:
+      - { key: show, name: 打开赞助页, kind: switch }
+      - { key: text, name: 开头的话, kind: long, most: 200 }
+  - group: 收款方式
+    fields:
+      - key: ways
+        name: 收款方式
+        kind: list
+        most: 6
+        fields:
+          - { key: name, name: 名字, kind: line, most: 8, must: true }
+          - { key: show, name: 显示, kind: switch }
+          - { key: image, name: 收款码, kind: image, careful: true }
+          - { key: url, name: 链接, kind: url, careful: true }
+  - group: 赞助过的人
+    fields:
+      - key: people
+        name: 名单
+        kind: list
+        most: 200
+        fields:
+          - { key: name, name: 昵称, kind: line, most: 20, must: true }
+          - { key: date, name: 日期, kind: date }
+  - group: 点 Star
+    fields:
+      - { key: star_show, name: 文章末尾和项目页里显示, kind: switch }
+      - { key: star, name: 文字, kind: line, most: 24, default: 觉得有用，给它点个 Star }

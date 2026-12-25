@@ -33,7 +33,13 @@
 | `stats` | `{ first, days, count, words }` | 建站天数、篇数、字数 |
 | `stale` | 一篇文章、设置 | 过时提醒，先藏着，脚本算过日子再露出来 |
 | `now` | `{ text, date }` | 近况 |
-| `side` | 一组一组的入口、这一页的地址 | 侧边栏，`links` 里多写的键（比如图标）也会带过来 |
+| `side` | 一组一组的入口、这一页的地址、面板 | 侧边栏，`links` 里多写的键（比如图标）也会带过来，面板是画好的，放在最后 |
+| `page` | 一篇单页 | 自己加的单页。`pages` 里已经画了的地址不会再来问 |
+| `foot` | `[{ name, url }]` | 页脚里去单页的链接 |
+| `panel` | 一块面板 `{ title, bare, html, url, link, where }` | 面板 |
+| `doing` | 一条一条的 | “正在做”，放在首页末尾 |
+| `sponsor` | `{ text, ways, people }` | 赞助页。`ways` 里的 `tall` 是收款码高是宽的几倍 |
+| `star` | 一个项目 | 文章末尾请人点 Star，那句话在 `site.star` |
 | `share`、`wrong` | 一篇文章 | 一个按钮 |
 | `random` | `{ url, title, back, head, pool }` | 随机文章那一页，抽中就走，只会一闪而过。`head` 放进 `<head>`，`pool` 放进正文，`back` 是没开脚本时去的地方 |
 | `notice` | `{ text, url, name, attrs }`、这一页的地址 | 公告。`attrs` 写进最外层的标签，里面要有一个带 `data-notice-close` 的按钮，后面接 `<script src="/assets/notice.js"></script>`；平时藏着，脚本看过日期再露出来 |

@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.3.1.tgz init mysite
+npx ./suntile-0.4.0.tgz init mysite
 cd mysite
-npm install ../suntile-0.3.1.tgz
+npm install ../suntile-0.4.0.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -30,7 +30,7 @@ npm run check          # 加密文章有没有漏、链接有没有断、样式�
 | 文件夹 | 放什么 |
 | --- | --- |
 | `content/posts/` | 文章 |
-| `content/pages/` | 单页，`about.md` 就是 `/about/` |
+| `content/pages/` | 单页，`about.md` 就是 `/about/`；还有嵌在别处的面板 |
 | `data/site.yml` | 网址、名字、小插件的开关 |
 | `data/*.yml` | 项目、奖项、友链、时间线上的节点 |
 | `public/` | 图片这类，原样拷到网站根目录 |
@@ -73,11 +73,15 @@ abbrlink: tomato
 | `timeline` | 时间线 `/archives/` | `data/moments.yml` |
 | `links` | 友链 `/link/` | `data/links.yml` |
 | `updates` | 更新记录 `/updates/` | `content/pages/updates.md` |
+| `pages` | 自己加的单页，能放进页脚和侧边栏，能停用 | `content/pages/` |
+| `panels` | 面板，嵌在首页、文章末尾、侧边栏这些地方的一块 | `content/pages/` |
 | `calendar` | 发布日历，一年一张，一格一天 | |
 | `stats` | 建站多少天、多少篇、多少字 | |
 | `stale` | 太久没改的文章，开头提醒一句 | |
 | `now` | 首页上的一句近况 | |
-| `side` | 侧边栏，放顶上放不下的入口 | |
+| `side` | 侧边栏，放顶上放不下的入口 | `data/side.yml` |
+| `doing` | “正在做”，还没做完的东西 | `data/doing.yml` |
+| `sponsor` | 赞助页 `/sponsor/`，和写项目的文章末尾请人点 Star | `data/sponsor.yml` |
 | `share` | 手机上调出系统的分享，电脑上复制链接 | |
 | `comments` | 文章末尾的评论框，后端另外装 | |
 | `wrong` | “这里写错了”，选中的那句带进评论框，要装 `comments` | |
@@ -104,7 +108,7 @@ plugins:
 | `stats` | `since: 2025-01-31` 建站那天，不写就看更新记录最早的一条 |
 | `stale` | `days` 多少天没改算久，`kinds: [教程]` 只管哪些分类，`text` 提醒的后半句 |
 | `now` | `text` 那句话，`date` 哪天写的 |
-| `side` | `groups: [{ name: 逛逛, links: [{ name: 奖项, url: /awards/ }] }]` |
+| `side` | 不写就读 `data/side.yml`；`groups: [{ name: 逛逛, links: [{ name: 奖项, url: /awards/ }] }]` 是写在这里的老办法；`projects: 项目` 是哪一组前面先列项目，要主题会画 |
 | `edit` | `url` 后台的网址；`cookie: 名字=值` 只给浏览器里有这个记号的人看；`pages: { /updata/: 'edit=page:updates' }` 给自己定了地址的页面指路 |
 | `random` | `url` 放在哪，`title` 叫什么；`half` 过多少天轻一半，`least` 最轻是最重的多少；同一天改过的文章超过 `bulk`（默认四分之一）就不当真改过；`rest` 多少天内看过的不抽，之后按 `again` 打折；`views: 名字` 读 `data/名字.yml` 里的阅读量 `{ 地址: 次数 }` |
 | `arcade` | `url` 放在哪；`games: { sun: {}, life: {} }` 要哪几个、谁在前 |
@@ -124,7 +128,9 @@ console: |
 
 公告在起止日期里才出现，两头都算，按北京时间。每位访客只看到一次，换了内容或链接才会再出现一次。都是纯文字，写不进网页代码。
 
-改了要重新生成、重新上线才看得到。想自己写一个，看[怎么写小插件](docs/plugins.md)；想加一个游戏，看[怎么写游戏](docs/games.md)；想换样子，看[怎么写主题](docs/theme.md)。
+改了要重新生成、重新上线才看得到。
+
+想让这些内容能在后台改，看[让内容能在后台改](docs/admin.md)；想自己写一个，看[怎么写小插件](docs/plugins.md)；想加一个游戏，看[怎么写游戏](docs/games.md)；想换样子，看[怎么写主题](docs/theme.md)。
 
 ## 旧网址
 

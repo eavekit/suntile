@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
-import { build } from '../lib/build.js'
+import { build, make } from '../lib/build.js'
 import { check } from '../lib/check.js'
 import { config, out, site } from './helper.js'
 
@@ -19,7 +19,7 @@ test('说明里的书单小插件能跑', async () => {
 test('自带的小插件都写进了说明，说明里的文件都在', () => {
   const readme = text('README.md')
   for (const name of fs.readdirSync(path.join(root, 'plugins')).filter(name => name.endsWith('.js'))) assert.ok(readme.includes(`| \`${name.slice(0, -3)}\` |`), name)
-  for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md', 'docs/games.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
+  for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md', 'docs/games.md', 'docs/admin.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
 })
 
 test('说明里的游戏能装上', async () => {
@@ -31,4 +31,10 @@ test('说明里的游戏能装上', async () => {
   const game = start({ over: (...end) => ends.push(end) }, { goal: 2 })
   game.press('a'); game.press('a')
   assert.deepEqual(ends, [[2, '数完了']])
+})
+
+test('说明里的表单写法是对的', async () => {
+  const [, form] = text('docs/admin.md').match(/```yaml\n(title: 借书登记[\s\S]*?)```/)
+  const { site: one } = await make(site({ 'data/books.form.yml': form, 'data/books.yml': 'books: [{ name: 齐民要术, since: 2024 }]' }))
+  assert.deepEqual(one.form('books'), { open: false, text: '随便借', books: [{ name: '齐民要术', since: '2024' }] })
 })
