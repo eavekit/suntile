@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.2.1.tgz init mysite
+npx ./suntile-0.3.0.tgz init mysite
 cd mysite
-npm install ../suntile-0.2.1.tgz
+npm install ../suntile-0.3.0.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -55,7 +55,7 @@ abbrlink: tomato
 | `updated` | 改过正文才写，页面上会多一个更新时间 |
 | `abbrlink` | 地址，`/posts/tomato/`。不写就从标题算一个，改标题时地址会变，所以最好写上 |
 | `description` | 摘要 |
-| `sticky` | 置顶 |
+| `sticky` | 置顶，写 `true` 或数字，数字大的在前。只管排在文章列表最前面，RSS、时间线、搜索里和普通文章一样；加密文章不能置顶 |
 | `project` | 写的是哪个项目，填 `data/projects.yml` 里的 id |
 | `password` | 加密。网页里只有密文，访客输对密码才在自己的浏览器里解开。密码要 8 位以上，短了能试出来 |
 | `comments: false` | 这篇不放评论框 |
@@ -82,6 +82,8 @@ abbrlink: tomato
 | `comments` | 文章末尾的评论框，后端另外装 | |
 | `wrong` | “这里写错了”，选中的那句带进评论框，要装 `comments` | |
 | `edit` | “编辑”，点了去后台的那一篇 | |
+| `random` | “随便看一篇” `/random/`，新的多抽，过时的少抽，看过的先不抽 | |
+| `words` | 一条能关掉的公告，和控制台（F12）里的几句话 | `data/words.yml` |
 | `arcade` | 游戏机 `/play/`，自带三个游戏，能再加 | |
 
 在 `data/site.yml` 里开关：
@@ -104,7 +106,23 @@ plugins:
 | `now` | `text` 那句话，`date` 哪天写的 |
 | `side` | `groups: [{ name: 逛逛, links: [{ name: 奖项, url: /awards/ }] }]` |
 | `edit` | `url` 后台的网址；`cookie: 名字=值` 只给浏览器里有这个记号的人看；`pages: { /updata/: 'edit=page:updates' }` 给自己定了地址的页面指路 |
+| `random` | `url` 放在哪，`title` 叫什么；`half` 过多少天轻一半，`least` 最轻是最重的多少；同一天改过的文章超过 `bulk`（默认四分之一）就不当真改过；`rest` 多少天内看过的不抽，之后按 `again` 打折；`views: 名字` 读 `data/名字.yml` 里的阅读量 `{ 地址: 次数 }` |
 | `arcade` | `url` 放在哪；`games: { sun: {}, life: {} }` 要哪几个、谁在前 |
+
+`words` 没有设置，两样文字都写在 `data/words.yml`，用不到的不写：
+
+```yaml
+notice_on: true
+notice: 周六院子开放，想来的说一声。
+notice_url: /message/
+notice_link: 去留言
+notice_from: 2026-05-01
+notice_to: 2026-05-09
+console: |
+  你也喜欢翻控制台？
+```
+
+公告在起止日期里才出现，两头都算，按北京时间。访客关掉后不再出现，换了内容或链接会再出现一次。都是纯文字，写不进网页代码。
 
 改了要重新生成、重新上线才看得到。想自己写一个，看[怎么写小插件](docs/plugins.md)；想加一个游戏，看[怎么写游戏](docs/games.md)；想换样子，看[怎么写主题](docs/theme.md)。
 

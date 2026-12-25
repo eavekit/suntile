@@ -1,0 +1,8 @@
+# 公告：notice_on 写 true 才出现。notice_from、notice_to 是起止日期，可以不写
+notice_on: false
+notice: 周六院子开放，想来的说一声。
+notice_url: /message/
+notice_link: 去留言
+# 打开控制台（F12）看到的话
+console: |
+  你也喜欢翻控制台？

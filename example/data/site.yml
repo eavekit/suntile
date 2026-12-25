@@ -21,6 +21,10 @@ plugins:
   share: {}
   # 首页上的一句近况，text 空着就不出现
   now: { text: 番茄苗刚换了大盆。, date: 2025-09-01 }
+  # 公告和控制台里的话，写在 data/words.yml
+  words: {}
+  # 随便看一篇：新的多抽，看过的先不抽
+  random: {}
   # 顶上放不下的入口
   side:
     groups:

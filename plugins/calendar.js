@@ -25,6 +25,6 @@ const plain = (years, site) => html`<section class="calendar" aria-label="发布
 
 export default {
   name: 'calendar', title: '发布日历', protocol: '0.1',
-  read(site) { site.calendar = [...Map.groupBy(site.posts.filter(p => !p.sticky), p => p.date.slice(0, 4))].map(([year, posts]) => chart(Number(year), posts)) },
+  read(site) { site.calendar = [...Map.groupBy(site.posts, p => p.date.slice(0, 4))].map(([year, posts]) => chart(Number(year), posts)) },
   slots: { 'list.start': site => site.calendar.length > 0 && site.part('calendar', () => plain(site.calendar, site), site.calendar) }
 }

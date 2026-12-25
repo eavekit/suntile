@@ -40,7 +40,7 @@ export default {
 | --- | --- |
 | `config` | `data/site.yml` |
 | `data(名字)` | `data/名字.yml`，没有这个文件时是空的列表 |
-| `posts`、`open`、`recent` | 全部文章、不含加密的、再去掉置顶的。要列给别人看的都用 `open`，加密文章的正文不在 `site` 里 |
+| `posts`、`open`、`pinned` | 全部文章、不含加密的、其中置顶的，前两样新的在前，置顶的数字大的在前。`recent` 和 `open` 一样，留给以前的写法。要列给别人看的都用 `open`，加密文章的正文不在 `site` 里 |
 | `single` | `content/pages/` 里的单页 |
 | `line` | 时间线，加 `{ date, kind, title, url }` |
 | `find` | 搜索里除文章以外的，加 `{ t: 标题, k: 关键词, s: 摘要, x: 正文, u: 地址 }`，`first: true` 排在文章前面 |

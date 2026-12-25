@@ -35,7 +35,7 @@ ${site.slot('page.end', url)}
 `
 }
 
-const list = posts => html`<ul class="list">${posts.map(p => html`<li><time datetime="${p.date}">${p.date}</time> <a href="${p.url}">${p.title}</a>${p.locked && ' 🔒'}${p.summary && html`<p>${p.summary}</p>`}</li>`)}</ul>`
+const list = (posts, pinned = []) => html`<ul class="list">${posts.map(p => html`<li><time datetime="${p.date}">${p.date}</time> <a href="${p.url}">${p.title}</a>${pinned.includes(p) && html` <small>置顶</small>`}${p.locked && ' 🔒'}${p.summary && html`<p>${p.summary}</p>`}</li>`)}</ul>`
 
 const row = acts => acts.length > 0 && html`<div class="acts">${acts}</div>`
 
@@ -57,12 +57,12 @@ ${site.slot('post.end', p)}`
 const group = (posts, keys) => Map.groupBy(posts.flatMap(p => keys(p).map(key => [key, p])), ([key]) => key)
 
 export const pages = site => {
-  const { config, posts, single } = site, sticky = posts.filter(p => p.sticky), rest = posts.filter(p => !p.sticky)
+  const { config, posts, single, pinned } = site
   const tags = [...group(posts, p => [...new Set(p.tags.map(tag => tagUrl(tag)))])].map(([url, items]) => [url, items[0][1].tags.find(tag => tagUrl(tag) === url), items.map(([, p]) => p)]).sort((a, b) => b[2].length - a[2].length)
   const kinds = [...group(posts, p => p.path.map((_, i) => pathUrl(p.path, i)))].map(([url, items]) => [url, items[0][1].path.find((_, i) => pathUrl(items[0][1].path, i) === url), items.map(([, p]) => p)])
   const some = ([url, name, items]) => [url, layout({ title: name, url, description: `${name}，共 ${items.length} 篇。`, body: html`<h1>${name}</h1>${list(items)}` }, site)]
   return {
-    '/': layout({ title: config.title, url: '/', description: config.description, body: html`${config.description && html`<p class="lead">${config.description}</p>`}${site.slot('home.start')}${site.projects?.length > 0 && html`<h2>项目</h2><ul>${site.projects.map(p => html`<li><a href="${p.url}">${p.full}</a> ${p.tagline}</li>`)}</ul>`}<h2>文章</h2>${site.slot('list.start')}${list([...sticky, ...rest])}` }, site),
+    '/': layout({ title: config.title, url: '/', description: config.description, body: html`${config.description && html`<p class="lead">${config.description}</p>`}${site.slot('home.start')}${site.projects?.length > 0 && html`<h2>项目</h2><ul>${site.projects.map(p => html`<li><a href="${p.url}">${p.full}</a> ${p.tagline}</li>`)}</ul>`}<h2>文章</h2>${site.slot('list.start')}${list([...pinned, ...posts.filter(p => !pinned.includes(p))], pinned)}` }, site),
     ...Object.fromEntries(posts.map(p => [p.url, post(p, site)])),
     '/tags/': layout({ title: '标签', url: '/tags/', body: html`<h1>标签</h1><p class="tags">${tags.map(([url, name, items]) => html`<a href="${url}">${name} <small>${items.length}</small></a> `)}</p>` }, site),
     ...Object.fromEntries(tags.map(some)), ...Object.fromEntries(kinds.map(some)),
