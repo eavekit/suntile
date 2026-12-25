@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.4.1.tgz init mysite
+npx ./suntile-0.5.0.tgz init mysite
 cd mysite
-npm install ../suntile-0.4.1.tgz
+npm install ../suntile-0.5.0.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -73,6 +73,7 @@ abbrlink: tomato
 | `timeline` | 时间线 `/archives/` | `data/moments.yml` |
 | `links` | 友链 `/link/` | `data/links.yml` |
 | `updates` | 更新记录 `/updates/` | `content/pages/updates.md` |
+| `version` | 网站的版本，页脚一个 `v2.0`，和 `/version.json` | 更新记录里的日子后面 |
 | `pages` | 自己加的单页，能放进页脚和侧边栏，能停用 | `content/pages/` |
 | `panels` | 面板，嵌在首页、文章末尾、侧边栏这些地方的一块 | `content/pages/` |
 | `calendar` | 发布日历，一年一张，一格一天 | |
@@ -105,6 +106,7 @@ plugins:
 | 小插件 | 设置 |
 | --- | --- |
 | `updates` | `url` 放在哪；`add`、`cut` 是正则，一条的开头对上了就算加了、去了 |
+| `version` | 没有设置，要写在 `updates` 后面。版本跟着更新记录走，日子后面写 `### 12-25 v2.0` 就照写的，没写的比前一条加一，最早那条是 1.0。`/version.json` 是 `{ version, commit, built }`，不在 git 仓库里生成时，把提交号写进环境变量 `SITE_COMMIT` |
 | `stats` | `since: 2025-01-31` 建站那天，不写就看更新记录最早的一条 |
 | `stale` | `days` 多少天没改算久，`kinds: [教程]` 只管哪些分类，`text` 提醒的后半句 |
 | `now` | `text` 那句话，`date` 哪天写的 |

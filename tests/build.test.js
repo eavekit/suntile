@@ -60,6 +60,17 @@ test('两篇文章地址一样就停下', async () => {
   await assert.rejects(build(site({ 'content/posts/x.md': post('重复', 'abbrlink: tomato\n') })), /地址一样/)
 })
 
+test('写坏了会说是哪个文件第几行，不带里面的内容；加密文章只说是哪一篇', async () => {
+  const wrong = async (file, text) => { try { await build(site({ [file]: text })) } catch (error) { return error.message } }
+  assert.equal(await wrong('data/projects.yml', '- id: a\n  name: 甲\n- id: b\n  name: 乙: 丙\n  url: /\n'), 'data/projects.yml 第 4 行写得不对：看看这一行和上一行的缩进、冒号、引号和括号')
+  assert.equal(await wrong('data/projects.yml', 'a: 1\nb: 2\na: 3\n'), 'data/projects.yml 第 3 行写得不对：这个名字前面写过了')
+  assert.equal(await wrong('data/projects.yml', 'a: "少一半\nb: 2\n'), 'data/projects.yml 第 2 行写得不对：引号少了一半')
+  assert.equal(await wrong('content/posts/a.md', post('甲', 'tags: [乙\nabbrlink: a\n')), 'content/posts/a.md 第 5 行写得不对：看看这一行和上一行的缩进、冒号、引号和括号')
+  assert.match(await wrong('content/pages/about.md', '---\ntitle: 关于: 我\n---\n正文\n'), /^content\/pages\/about\.md 第 2 行写得不对/)
+  assert.equal(await wrong('content/posts/a.md', SECRET.replace('abbrlink', ' abbrlink')), 'content/posts/a.md：开头那段写得不对')
+  assert.equal(await wrong('content/posts/a.md', post('甲').replace('2026-01-02', '昨天')), 'content/posts/a.md：date 要写成 2026-01-31 这样')
+})
+
 test('比较：加密文章每次密文不同也算一样，改过的认得出来', async () => {
   const root = site({ 'content/posts/s.md': SECRET }), old = path.join(root, 'before')
   await build(root); fs.renameSync(path.join(root, 'dist'), old)

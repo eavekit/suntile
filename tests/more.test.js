@@ -48,6 +48,28 @@ test('更新记录：分得出加、去、改，网页一个字不少', async ()
   assert.ok(!has(root, 'updates/index.html'))
 })
 
+test('版本：写了的照写，没写的加一，跟着更新记录走；version.json 说线上是哪一版', async () => {
+  const log = (...heads) => ({ 'content/pages/updates.md': `---\ntitle: 更新记录\n---\n\n## 2025\n\n${heads.map(head => `### ${head}\n\n- 新增甲\n`).join('\n')}` })
+  const root = make_({ updates: {}, version: {}, stats: {} }, log('09-09', '08-08 v2.9', '03-03', '02-02')), { site: one } = await make(root)
+  assert.deepEqual(one.updates.years[0].days.map(({ day, date, version }) => [day, date, version]), [['09-09', '2025-09-09', '2.10'], ['08-08', '2025-08-08', '2.9'], ['03-03', '2025-03-03', '1.1'], ['02-02', '2025-02-02', '1.0']])
+  assert.equal(one.stats.first, '2025-02-02')
+  process.env.SITE_COMMIT = '0123456789abcdef'
+  try { await build(root) } finally { delete process.env.SITE_COMMIT }
+  const { version, commit, built } = JSON.parse(out(root, 'version.json'))
+  assert.deepEqual([version, commit], ['2.10', '0123456'])
+  assert.match(built, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/)
+  assert.match(out(root, 'index.html'), /<a href="\/updates\/">v2\.10<\/a>/)
+  // 只装 updates 时，写了的照样分得开
+  const { site: two } = await make(make_({ updates: {} }, log('02-02 v3')))
+  assert.deepEqual([two.updates.first, two.updates.years[0].days[0].version], ['2025-02-02', '3'])
+  await assert.rejects(build(make_({ updates: {}, version: {} }, log('09-09 v2.0', '08-08 v2.0'))), /version：更新记录 2025-09-09 写的是 2\.0，要比前一条的 2\.0 大/)
+  await assert.rejects(build(make_({ version: {}, updates: {} })), /version：要写在 updates 后面/)
+  // 没有更新记录就没有版本号，提交号照样有
+  const none = make_({ version: {} }); await build(none)
+  assert.equal(JSON.parse(out(none, 'version.json')).version, '')
+  assert.doesNotMatch(out(none, 'index.html'), /class="version"/)
+})
+
 test('这里写错了：没装评论、关了评论、加密的都没有', async () => {
   const root = make_({ comments: { server: 'https://c.example.com' }, share: {}, wrong: {} }, { 'content/posts/q.md': post('安静', 'abbrlink: quiet\ncomments: false\n'), 'content/posts/s.md': LOCKED })
   await build(root)

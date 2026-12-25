@@ -28,7 +28,8 @@
 | --- | --- | --- |
 | `project` | 一个项目 | 项目页 |
 | `awards`、`timeline`、`links` | | 奖项墙、时间线、友链 |
-| `updates` | `{ url, page, years }` | 更新记录。`years` 里一年一项，有 `days`，每天有 `items`，每条是 `{ html, kind }`，`kind` 是 `add`、`cut` 或 `fix` |
+| `updates` | `{ url, page, years }` | 更新记录。`years` 里一年一项，有 `days`，每天有 `day`、`date`、`items`，写了版本的还有 `version`（装了小插件 `version` 就每天都有），每条是 `{ html, kind }`，`kind` 是 `add`、`cut` 或 `fix` |
+| `version` | 最新的版本，比如 `2.0` | 页脚里的版本，点了去更新记录。`site.version` 也是它 |
 | `calendar` | 一年一项的列表 | 发布日历。`weeks` 列，每列七天；`days` 里每个发了文章的日子有 `seat: [列, 行]` 和 `posts`，`months` 是每个月写在第几列 |
 | `stats` | `{ first, days, count, words }` | 建站天数、篇数、字数 |
 | `stale` | 一篇文章、设置 | 过时提醒，先藏着，脚本算过日子再露出来 |
