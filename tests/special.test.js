@@ -66,9 +66,9 @@ test('自己的小插件能加新类型', async () => {
 
 test('表单：每种字段写错都说得清，对的填好默认值，没写进说明的键留着', async () => {
   const fields = [['line', '甲'], ['long', '甲\n乙'], ['lines', ['甲']], ['switch', true], ['url', '/a/'], ['color', '#123456'], ['date', '2026-02-28'], ['when', 2026], ['number', 3], ['pick', '甲']]
-  const form = JSON.stringify({ title: '试', groups: [{ group: '一', fields: [...fields.map(([kind]) => ({ key: kind, name: kind, kind, ...(kind === 'line' && { most: 5 }), ...(kind === 'pick' && { choices: ['甲'] }) })), { key: 'to', name: '止', kind: 'date', after: 'date' }, { key: 'rows', name: '条目', kind: 'list', most: 2, fields: [{ key: 'name', name: '名字', kind: 'line', must: true }] }] }] })
+  const form = JSON.stringify({ title: '试', groups: [{ group: '一', fields: [...fields.map(([kind]) => ({ key: kind, name: kind, kind, ...(kind === 'line' && { most: 5 }), ...(kind === 'pick' && { choices: ['甲'] }) })), { key: 'art', name: 'art', kind: 'pixels', size: 2, color: 'color' }, { key: 'to', name: '止', kind: 'date', after: 'date' }, { key: 'rows', name: '条目', kind: 'list', most: 2, fields: [{ key: 'name', name: '名字', kind: 'line', must: true }] }] }] })
   const put = data => site({ 'data/x.form.yml': form, 'data/x.yml': JSON.stringify(data) }), good = Object.fromEntries(fields)
-  const { site: one } = await make(put({ ...good, extra: { a: 1 }, rows: [{ name: '甲', icon: '#' }] }))
+  const { site: one } = await make(put({ ...good, art: '#+\no.\n', extra: { a: 1 }, rows: [{ name: '甲', icon: '#' }] }))
   assert.deepEqual(one.form('x').rows, [{ name: '甲', icon: '#' }])
   assert.deepEqual(one.form('x').extra, { a: 1 })
   assert.equal(one.form('x').when, '2026')
@@ -80,6 +80,8 @@ test('表单：每种字段写错都说得清，对的填好默认值，没写�
   await bad({ url: 'a.b' }, /url只能是/)
   await bad({ when: '2026-13' }, /when要写成/)
   await bad({ number: '3' }, /number要写成整数/)
+  await bad({ art: '##\n#' }, /art是一张像素图/)
+  await bad({ art: '#x' }, /art是一张像素图/)
   await bad({ pick: '乙' }, /pick只能是甲/)
   await bad({ rows: [{ name: '甲' }, {}] }, /条目第 2 条的名字不能空着/)
   await bad({ rows: [{ name: '甲' }, { name: '甲' }, { name: '甲' }] }, /条目最多 2 条/)
