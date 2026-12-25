@@ -100,6 +100,10 @@ export default {
 | `login` | 邮箱验证码、GitHub、起昵称、改资料、退出、注销，写法照 `plugins/comments/login.js` |
 | `edit(id, text)`、`remove(id)` | 改和删自己的，`mine` 是真的那几条才行，原文在 `text` |
 
+## 图标
+
+自带的小插件各有一个图标，在 [`icons/`](icons/)：`名字.svg` 跟着页面的颜色走，`名字-tile.svg` 自带底色，放在说明里用。画法和屋檐的插件一样，见[图标怎么画](https://github.com/eavekit/eavekit/blob/main/docs/icons.md)。没有图标的小插件照常用。
+
 ## 用别人的
 
 别人的小插件是一个安装包时，在 `plugins/名字.js` 里转一下：

@@ -18,7 +18,10 @@ test('说明里的书单小插件能跑', async () => {
 
 test('自带的小插件都写进了说明，说明里的文件都在', () => {
   const readme = text('README.md')
-  for (const name of fs.readdirSync(path.join(root, 'plugins')).filter(name => name.endsWith('.js'))) assert.ok(readme.includes(`| \`${name.slice(0, -3)}\` |`), name)
+  for (const name of fs.readdirSync(path.join(root, 'plugins')).filter(name => name.endsWith('.js')).map(name => name.slice(0, -3))) {
+    assert.ok(readme.includes(`<img src="docs/icons/${name}-tile.svg" width="40" alt=""> | \`${name}\` |`), name)
+    for (const file of [`docs/icons/${name}.svg`, `docs/icons/${name}-tile.svg`]) assert.ok(fs.existsSync(path.join(root, file)), file)
+  }
   for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md', 'docs/games.md', 'docs/admin.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
 })
 
