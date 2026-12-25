@@ -93,8 +93,9 @@
   }
 
   const panel = (y, h) => { ctx.fillStyle = Light.dark() ? '#0c1029' : '#fffef9'; ctx.fillRect(16, y, W - 32, h); ctx.fillStyle = ink(); ctx.fillRect(16, y, W - 32, 2); ctx.fillRect(16, y + h - 2, W - 32, 2); ctx.fillRect(16, y, 2, h); ctx.fillRect(W - 18, y, 2, h) }
-  // 一屏放得下三个，多了就跟着选中的往下翻
-  const from = () => Math.min(Math.max(0, pick - SHOWN + 1), Math.max(0, GAMES.length - SHOWN)), row = i => 44 + (i - from()) * 22
+  // 一屏放得下三个，多了就翻，选中的总看得见
+  let top = 0
+  const from = () => (top = Math.max(Math.min(top, pick), pick - SHOWN + 1)), row = i => 44 + (i - from()) * 22
   const draw = () => {
     ctx.imageSmoothingEnabled = false
     if (mode === 'menu') {
@@ -110,8 +111,8 @@
         if (best(name)) text(`${best(name)}${unit}`, W - 14, y + 3, color, 1)
       })
       sprite('stand', 11, row(pick) + 1)
-      if (from() > 0) art(['..#..', '.###.', '#####'], { '#': ink() }, W / 2 - 2, 39)
-      if (from() + SHOWN < GAMES.length) art(['#####', '.###.', '..#..'], { '#': ink() }, W / 2 - 2, 112)
+      if (from() > 0) art(['...#...', '..###..', '.#####.', '#######'], { '#': ink() }, W / 2 - 3, 38)
+      if (from() + SHOWN < GAMES.length) art(['#######', '.#####.', '..###..', '...#...'], { '#': ink() }, W / 2 - 3, 112)
       const had = Egg?.list().length
       if (Egg) for (let i = 0; i < Egg.total; i++) { ctx.fillStyle = i < had ? Light.dark() ? '#ff7a59' : '#d95a3c' : Light.dark() ? '#38427a' : '#ccd8f8'; ctx.fillRect(W / 2 - Egg.total * 5 + i * 10 + 2, 126, 6, 6) }
     } else {
@@ -225,7 +226,10 @@
   canvas.addEventListener('click', event => {
     if (mode !== 'menu') return
     const [, y] = spot(event), i = GAMES.findIndex((_, n) => n >= from() && n < from() + SHOWN && y >= row(n) - 1 && y < row(n) + 21)
-    if (i >= 0) { pick = i; wake(); start(GAMES[i][0]) }
+    if (i >= 0) { pick = i; wake(); start(GAMES[i][0]); return }
+    // 点名单上面、下面，翻一屏
+    const page = Math.max(0, Math.min(GAMES.length - SHOWN, from() + (y < row(from()) ? -SHOWN : SHOWN)))
+    if (page !== from()) { pick = top = page; told.textContent = GAMES[pick][1]; wake() }
   })
   canvas.addEventListener('pointerdown', event => {
     if (mode !== 'game') return
