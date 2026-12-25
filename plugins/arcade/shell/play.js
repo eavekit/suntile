@@ -177,11 +177,13 @@
   const play = { W, H, ctx, held, text, ink, art, sprite, heaven, over, dark: () => Light.dark(), still: () => Light.still.matches, get finger() { return finger } }
 
   // 键盘。开着游戏时字母键归游戏，不再切换页面
-  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'a', z: 'a', x: 'b', Enter: 'start', Escape: 'select', p: 'start', a: 'left', d: 'right', w: 'up', s: 'down' }
+  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'a', z: 'a', x: 'b', b: 'b', Enter: 'start', Escape: 'select', p: 'start', a: 'left', d: 'right', w: 'up', s: 'down' }
   const seen = () => { const { top, bottom } = canvas.getBoundingClientRect(); return bottom > 100 && top < innerHeight - 100 }
   addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open], .shade:not([hidden])') || event.target.closest?.('a, button, input') || !seen()) return
     const name = event.key.length === 1 ? event.key.toLowerCase() : event.key, key = KEYS[name]
+    // 游戏里没用到的字母也拦下，不然会跳去别的页面，这一局就没了
+    if (mode === 'game' && !key && /^[a-z]$/.test(name)) return event.stopImmediatePropagation()
     if (!key || (mode === 'menu' && /^[a-z]$/.test(name))) return
     event.preventDefault()
     if (mode === 'game') event.stopImmediatePropagation()
