@@ -84,7 +84,7 @@ test('项目和奖项少填几样，不会漏出 undefined，也没有空链接'
   assert.deepEqual(check(root).wrong, [])
 })
 
-test('这里写错了：没装评论、关了评论、加密的都没有', async () => {
+test('内容纠错：没装评论、关了评论、加密的都没有', async () => {
   const root = make_({ comments: { server: 'https://c.example.com' }, share: {}, wrong: {} }, { 'content/posts/q.md': post('安静', 'abbrlink: quiet\ncomments: false\n'), 'content/posts/s.md': LOCKED })
   await build(root)
   assert.match(out(root, 'posts/tomato/index.html'), /data-share[\s\S]*data-wrong/)

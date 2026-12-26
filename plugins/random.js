@@ -21,7 +21,7 @@ export const weigh = (site, { half, least, bulk, views }, now = Date.now()) => {
 
 export default {
   // rest 天内看过的不再出现，过了这些天，按 again 打折；views 是 data/ 里阅读量文件的名字，写 { 地址: 次数 }
-  name: 'random', title: '随机文章', protocol: '0.1', options: { url: '/random/', title: '随便看一篇', half: 180, least: .03, bulk: .25, rest: 30, again: .3, views: '' },
+  name: 'random', title: '随机文章', protocol: '0.1', options: { url: '/random/', title: '随机文章', half: 180, least: .03, bulk: .25, rest: 30, again: .3, views: '' },
   read(site, { url, half, least, bulk, rest, again }) {
     if (!/^\/.+\/$/.test(url)) throw new Error('小插件 random：url 前后都要有 /')
     if (!(half > 0) || !between(least, .0001, 1) || !between(bulk, 0, 1) || !between(again, 0, 1) || !(rest >= 0)) throw new Error('小插件 random：half 要大于 0，least 大于 0，least、bulk、again 不超过 1，rest 不小于 0')
@@ -32,7 +32,7 @@ export default {
     const back = site.has('timeline') ? '/archives/' : '/'
     const pool = html`<nav id="random" data-rest="${rest}" data-again="${again}" data-back="${back}" hidden>${weigh(site, set).map(([p, w]) => html`<a href="${p.url}" data-id="${p.id}" data-w="${w}">${p.title}</a>`)}</nav><script src="/assets/random.js"></script>`
     const head = raw(`<noscript><meta http-equiv="refresh" content="0;url=${back}"></noscript>`)
-    return { [url]: site.view('random', () => ({ title, url, head, body: html`<h1>${title}</h1><p><a href="${back}">自己挑一篇</a></p>${pool}` }), { url, title, back, head, pool }) }
+    return { [url]: site.view('random', () => ({ title, url, head, body: html`<h1>${title}</h1><p><a href="${back}">浏览全部文章</a></p>${pool}` }), { url, title, back, head, pool }) }
   },
   slots: {
     'post.acts': (site, { url, title }, p) => !p.locked && !p.opened && site.open.length > 1 && site.part('lucky', () => html`<a class="button" href="${url}">${title}</a>`, { url, title }, p),

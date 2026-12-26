@@ -3,9 +3,9 @@
 const KEEP = 'sunpane-mine', WEEK = 7 * 864e5
 const call = async (url, body, more) => {
   let res
-  try { res = await fetch(url, { ...more, ...body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } }) } catch { throw new Error('没连上，稍后再试') }
+  try { res = await fetch(url, { ...more, ...body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } }) } catch { throw new Error('连接失败，请稍后重试') }
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw Object.assign(new Error(typeof data.detail === 'string' ? data.detail : '有一项填得不对'), { status: res.status })
+  if (!res.ok) throw Object.assign(new Error(typeof data.detail === 'string' ? data.detail : '填写内容有误，请检查'), { status: res.status })
   return data
 }
 // 不用登录时，自己发的、还在审核的，只存在这个浏览器里，一周后不再显示

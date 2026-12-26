@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { html, raw } from '../lib/html.js'
 
 const own = path.join(import.meta.dirname, 'arcade'), shell = path.join(own, 'shell')
-const SHELL = '玩一局最高分再来暂停新纪录没下载成功，试次×0123456789AB '
+const SHELL = '玩一局最高分再来暂停新纪录加载失败，请重试×0123456789AB '
 const plain = title => html`<h1>${title}</h1><section><div class="console">
 <div class="glass"><canvas width="160" height="144" tabindex="0" role="application" aria-label="游戏屏幕，方向键移动，空格确定，回车开始和暂停，Esc 返回"></canvas></div>
 <div class="cross" aria-hidden="true"></div>

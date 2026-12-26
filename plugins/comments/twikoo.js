@@ -5,7 +5,7 @@ const call = async (server, event, body) => {
   const res = await fetch(server, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event, ...body, ...(token && { accessToken: token }) }), signal: AbortSignal.timeout(10000) })
   const data = await res.json()
   if (data.accessToken) try { localStorage.setItem('twikoo-access-token', data.accessToken) } catch {}
-  if (data.code && data.code !== 0) throw new Error(data.message || '服务器没有接受')
+  if (data.code && data.code !== 0) throw new Error(data.message || '评论服务返回错误，请稍后重试')
   return data
 }
 const note = item => ({ id: item.id, nick: item.nick, avatar: item.avatar, link: item.link, html: item.comment, time: item.created, owner: Boolean(item.master), parent: item.pid || null, to: item.ruser, pending: Boolean(item.isSpam), replies: (item.replies || []).map(note) })

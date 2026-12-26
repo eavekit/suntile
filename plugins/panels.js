@@ -3,7 +3,7 @@ import { html, raw } from '../lib/html.js'
 
 // 写在 where 里的名字，和主题里的位置
 export const PLACES = { 首页: 'home.end', 关于: 'about.end', 文章末尾: 'post.end', 留言板: 'message.end', 侧边栏: 'side.end', 每一页: 'page.end' }
-const plain = ({ title, bare, html: body, url, link }) => html`<section class="note panel">${!bare && html`<h2>${title}</h2>`}<div class="prose">${raw(body)}</div>${url && html`<p><a href="${url}">${link || '看看'}</a></p>`}</section>`
+const plain = ({ title, bare, html: body, url, link }) => html`<section class="note panel">${!bare && html`<h2>${title}</h2>`}<div class="prose">${raw(body)}</div>${url && html`<p><a href="${url}">${link || '查看详情'}</a></p>`}</section>`
 // 加密文章里外都不放
 const put = where => (site, set, p) => {
   const list = p?.locked || p?.opened ? [] : site.panels.filter(one => one.where === where)

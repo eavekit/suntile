@@ -7,14 +7,14 @@ import { HOME } from '../lib/time.js'
 
 const MOST = { notice: 200, notice_link: 12, console: 1000 }, DAY = /^\d{4}-\d\d-\d\d$/
 const real = day => DAY.test(day) && new Date(`${day}T00:00Z`).toJSON()?.slice(0, 10) === day
-const plain = ({ text, url, name, attrs }) => html`<aside class="note notice" aria-label="公告"${attrs}><p>${text}</p>${url && html`<a href="${url}">${name}</a>`}<button type="button" data-notice-close>知道了</button></aside><script src="/assets/notice.js"></script>`
+const plain = ({ text, url, name, attrs }) => html`<aside class="note notice" aria-label="公告"${attrs}><p>${text}</p>${url && html`<a href="${url}">${name}</a>`}<button type="button" data-notice-close>关闭</button></aside><script src="/assets/notice.js"></script>`
 
 export default {
   name: 'words', title: '公告和控制台文字', protocol: '0.1',
   read(site) {
     const data = site.data('words', {}) ?? {}, wrong = (key, why) => { throw new Error(`data/words.yml：${key} ${why}`) }
     const of = key => { const value = data[key] ?? ''; if (!['string', 'number'].includes(typeof value)) wrong(key, '要写成文字'); const text = String(value).replace(/^(?:[^\S\n]*\n)+/, '').trimEnd(); if ([...text].length > MOST[key]) wrong(key, `最多 ${MOST[key]} 个字`); return text }
-    const [text, url, from, to, link] = ['notice', 'notice_url', 'notice_from', 'notice_to', 'notice_link'].map(key => of(key).trim()), name = link || '看看'
+    const [text, url, from, to, link] = ['notice', 'notice_url', 'notice_from', 'notice_to', 'notice_link'].map(key => of(key).trim()), name = link || '查看详情'
     if (![undefined, null, true, false].includes(data.notice_on)) wrong('notice_on', '写 true 或 false')
     if (url && !(/^https?:\/\/[^\s\\]+$/i.test(url) || /^\/(?![/\\])[^\s\\]*$/.test(url))) wrong('notice_url', '只能是 https://、http:// 或 / 开头的地址')
     for (const [key, day] of [['notice_from', from], ['notice_to', to]]) if (day && !real(day)) wrong(key, '写成 2026-01-31 这样')

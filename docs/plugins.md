@@ -43,7 +43,7 @@ export default {
 | `data(名字)` | `data/名字.yml`，没有这个文件时是空的列表 |
 | `posts`、`open`、`pinned` | 全部文章、不含加密的、其中置顶的，前两样新的在前，置顶的数字大的在前。`recent` 和 `open` 一样，留给以前的写法。要列给别人看的都用 `open`，加密文章的正文不在 `site` 里 |
 | `form(名字)` | 照 `data/名字.form.yml` 查过、填好默认值的 `data/名字.yml`，看[这里](admin.md) |
-| `single` | `content/pages/` 里的单页 |
+| `single` | `content/pages/` 里的独立页面 |
 | `special` | 别的特殊类型的文章，`{ 类型: [...] }` |
 | `off` | 停用了的地址，是一个 `Set`，指过去的链接别画 |
 | `drawn` | 主题已经画了的地址，也是 `Set`，`pages` 那一步才有 |
@@ -66,7 +66,7 @@ export default {
 | `page.foot` | 页脚里 | 这一页的地址 |
 | `home.start` | 首页开头 | |
 | `home.end` | 首页末尾 | |
-| `about.end` | 关于页末尾，自带主题里每个单页都有 `文件名.end` | |
+| `about.end` | 关于页末尾，自带主题里每个独立页面都有 `文件名.end` | |
 | `side.end` | 侧边栏末尾 | 这一页的地址 |
 | `list.start` | 文章列表上面 | |
 | `post.start` | 文章正文前面 | 这篇文章 |
@@ -78,7 +78,7 @@ export default {
 
 ## 写错了会怎样
 
-`data/` 里的文件、文章和单页的开头写坏了，会说是哪个文件第几行，比如“data/doing.yml 第 62 行写得不对”。加密文章只说是哪一篇。
+`data/` 里的文件、文章和独立页面的开头写坏了，会说是哪个文件第几行，比如“data/doing.yml 第 62 行格式有误”。加密文章只说是哪一篇。
 
 名字、设置、步骤写错，协议版本不对，或者两个小插件要生成同一个地址，生成时就停下并说出是哪个，上一次生成的不会被清掉。关掉一个小插件以后，别处还有指向它的链接，`suntile check` 会列出来。
 

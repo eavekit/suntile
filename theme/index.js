@@ -46,11 +46,11 @@ export const post = (p, site) => layout({
 <h1>${p.title}</h1>
 <p class="when"><time datetime="${p.date}">${p.date}</time>${p.edited && html`，更新于 <time datetime="${p.updated}">${p.updated}</time>`}${p.path.map((name, i) => html` <a href="${pathUrl(p.path, i)}">${name}</a>`)}</p>
 ${p.toc.length > 2 && html`<details class="toc"><summary>目录</summary><ol>${p.toc.filter(h => h.level < 4).map(h => html`<li class="h${h.level}"><a href="#${h.id}">${h.title}</a></li>`)}</ol></details>`}
-<div class="prose">${site.slot('post.start', p)}${raw(p.html)}${p.sealed && html`<form class="lock"><label>密码 <input type="password" autocomplete="off" required></label> <button>打开</button> <output></output></form><script type="application/json" id="sealed">${raw(JSON.stringify(p.sealed))}</script><script src="/assets/lock.js"></script>`}</div>
+<div class="prose">${site.slot('post.start', p)}${raw(p.html)}${p.sealed && html`<form class="lock"><label>密码 <input type="password" autocomplete="off" required></label> <button>解锁</button> <output></output></form><script type="application/json" id="sealed">${raw(JSON.stringify(p.sealed))}</script><script src="/assets/lock.js"></script>`}</div>
 ${p.tags.length > 0 && html`<p class="tags">${p.tags.map(tag => html`<a href="${tagUrl(tag)}">${tag}</a> `)}</p>`}
 ${row(site.slot('post.acts', p))}
 </article>
-${p.related?.length > 0 && html`<h2>接着读</h2>${list(p.related)}`}
+${p.related?.length > 0 && html`<h2>相关文章</h2>${list(p.related)}`}
 ${site.slot('post.end', p)}`
 }, site)
 
@@ -69,7 +69,7 @@ export const pages = site => {
     // content/pages 里每个文件一页
     ...Object.fromEntries(Object.entries(single).map(([name, page]) => [`/${name}/`, layout({ title: page.title ?? NAMES[name] ?? name, url: `/${name}/`, description: page.description, body: html`<h1>${page.title ?? NAMES[name] ?? name}</h1><div class="prose">${raw(page.html)}</div>${site.slot(`${name}.end`)}` }, site)])),
     ...(site.has('search') && { '/search/': layout({ title: '搜索', url: '/search/', body: html`<h1>搜索</h1><input type="search" id="find" aria-label="搜索" autofocus><ul class="list" id="hits" aria-live="polite"></ul><script src="/assets/search.js"></script>` }, site) }),
-    '/404.html': layout({ title: '404', url: '/404.html', body: html`<h1>404</h1><p>这一页不在。<a href="/">回首页</a></p>` }, site)
+    '/404.html': layout({ title: '404', url: '/404.html', body: html`<h1>404</h1><p>页面不存在。<a href="/">返回首页</a></p>` }, site)
   }
 }
 export const hidden = ['/search/']

@@ -1,6 +1,6 @@
 // 自带评论框的访客登录。后台说要登录才加载。名字和邮箱跟着账号走，表单里那几栏收起来
 const el = (tag, more = {}, ...inside) => { const node = Object.assign(document.createElement(tag), more); node.append(...inside); return node }
-const FAIL = { failed: '没登录成，再试一次，或者换一种方式', slow: '试得太多了，过一个小时再来' }
+const FAIL = { failed: '登录失败，请重试或更换登录方式', slow: '尝试次数过多，请 1 小时后重试' }
 
 /** changed() 是换了人以后重新取一遍评论 */
 export default ({ form, login, edit, remove, changed }) => {
@@ -16,16 +16,17 @@ export default ({ form, login, edit, remove, changed }) => {
     return field
   }
   const enter = async got => { if (got.step === 'name') name(''); else { await changed(); form.text.focus() } }
-  const name = hint => step('昵称', { value: hint, maxLength: 24, autocomplete: 'nickname' }, '好了', async value => enter(await login.setName(value))).focus()
-  const code = mail => step('邮箱里的 6 位验证码', { inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 }, '登录', async value => enter(await login.enterCode(value)), button('换个邮箱', start)).focus()
+  const name = hint => step('昵称', { value: hint, maxLength: 24, autocomplete: 'nickname' }, '完成', async value => enter(await login.setName(value))).focus()
+  const code = mail => step('6 位验证码', { inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 }, '登录', async value => enter(await login.enterCode(value)), button('更换邮箱', start)).focus()
   let ways = []
   const start = () => {
     const github = ways.includes('github') ? [el('a', { href: login.github(location.pathname) }, 'GitHub 登录')] : []
-    if (ways.includes('mail')) step('邮箱', { type: 'email', autocomplete: 'email', maxLength: 200 }, '登录后留言', async mail => { await login.sendCode(mail); code(mail) }, ...github)
-    else door.replaceChildren(el('p', {}, ...github.length ? github : ['现在登录不了，过一阵再来留言']), bad)
+    if (ways.includes('mail')) step('邮箱', { type: 'email', autocomplete: 'email', maxLength: 200 }, '获取验证码', async mail => { await login.sendCode(mail); code(mail) }, ...github)
+    else door.replaceChildren(el('p', {}, ...github.length ? github : ['登录暂不可用，请稍后重试']), bad)
+    if (ways.length) door.prepend(el('p', {}, '登录后即可评论'))
   }
   const out = async run => { await run(); await changed() }
-  const leaving = () => who.replaceChildren('注销以后找不回来。留言 ', ask('留下，去掉名字', () => out(() => login.remove('keep'))), ' ', ask('一起删掉', () => out(() => login.remove('delete'))), ' ', ask('先不注销', seat))
+  const leaving = () => who.replaceChildren('账号和邮箱将立即删除，无法恢复。请选择已发表评论的处理方式。', ask('保留评论并匿名', () => out(() => login.remove('keep'))), ' ', ask('同时删除评论', () => out(() => login.remove('delete'))), ' ', ask('取消', seat))
   const say = form.querySelector('output'), ask = (text, run) => el('button', { type: 'button', className: 'quiet', onclick: async () => { try { await run() } catch (error) { say.textContent = error.message } } }, text)
   const seat = () => who.replaceChildren(el('b', {}, me.name), ' ', ask('退出', () => out(() => login.leave())), ' ', ask('注销账号', leaving))
   const look = async away => {
@@ -44,13 +45,13 @@ export default ({ form, login, edit, remove, changed }) => {
     look,
     /** 自己的评论后面多两个按钮。改过要重新审，删要点两下 */
     own(item, text) {
-      const change = ask('修改', () => {
-        const done = ask('改好了', async () => { await edit(item.id, area.value.trim()); say.textContent = '收到了，审核后显示'; await changed() }), area = el('textarea', { rows: 4, maxLength: 500, value: item.text, ariaLabel: '评论内容' })
+      const change = ask('编辑', () => {
+        const done = ask('保存', async () => { await edit(item.id, area.value.trim()); say.textContent = '评论已提交，审核后显示'; await changed() }), area = el('textarea', { rows: 4, maxLength: 500, value: item.text, ariaLabel: '评论内容' })
         done.className = ''; change.hidden = true
         text.replaceChildren(area, ' ', done); area.focus()
       })
       const gone = ask('删除', async () => {
-        if (gone.textContent === '删除') { gone.textContent = '真的删掉'; gone.addEventListener('blur', () => { gone.textContent = '删除' }, { once: true }); return }
+        if (gone.textContent === '删除') { gone.textContent = '确认删除'; gone.addEventListener('blur', () => { gone.textContent = '删除' }, { once: true }); return }
         await remove(item.id); await changed()
       })
       return [' ', change, ' ', gone]
