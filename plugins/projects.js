@@ -16,7 +16,7 @@ export default {
   pages: site => ({
     // 主题自己画了 /projects/ 的用它的
     ...!site.drawn.has('/projects/') && { '/projects/': site.view('projects', () => ({
-      title: '项目', url: '/projects/', description: '做过的东西。',
+      title: '项目', url: '/projects/', description: '全部项目的介绍。',
       body: html`<h1>项目</h1><ul>${site.projects.map(p => html`<li id="${p.id}">${p.page || p.repo ? html`<a href="${p.url}">${p.full}</a>` : p.full} ${p.say}</li>`)}</ul>`
     })) },
     ...Object.fromEntries(site.projects.filter(p => p.page).map(p => [p.url, site.view('project', () => ({

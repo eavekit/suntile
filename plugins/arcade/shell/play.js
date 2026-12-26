@@ -147,7 +147,7 @@
   const start = async name => {
     const mine = ++asked
     let one
-    try { one = await load(name) } catch { tell('没下载成功，再试一次'); return }
+    try { one = await load(name) } catch { tell('加载失败，请重试'); return }
     if (mine !== asked) return
     drop(); mode = 'game'; paused = false; done = null; spare = 0; { const [, , unit, set] = GAMES.find(([id]) => id === name); game = { ...one.start(play, set), name, unit } } mark(); wake()
     // 手机矮，按键露不全就往下挪一点

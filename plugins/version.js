@@ -9,7 +9,7 @@ const later = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0
 const git = (root, ...args) => { try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return '' } }
 
 export default {
-  name: 'version', title: '网站的版本', protocol: '0.1',
+  name: 'version', title: '网站版本', protocol: '0.1',
   read(site) {
     if (site.has('updates') && !site.updates && site.single.updates) throw new Error('小插件 version：要写在 updates 后面')
     // 从最早的一条往后数

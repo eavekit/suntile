@@ -6,7 +6,7 @@ import { byOrder } from '../lib/special.js'
 const plain = links => html`<p>${links.map(({ name, url }) => html`<a href="${url}">${name}</a> `)}</p>`
 
 export default {
-  name: 'pages', title: '单页', protocol: '0.1',
+  name: 'pages', title: '独立页面', protocol: '0.1',
   read(site) {
     const own = Object.values(site.single).filter(page => page.type === 'page').sort(byOrder)
     site.pages = own.map(page => ({ ...page, name: page.title, url: `/${page.id}/` }))

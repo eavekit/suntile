@@ -1,6 +1,6 @@
 {
   "name": "suntile",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "明瓦：屋檐的静态网站生成器",
   "private": true,
   "license": "Apache-2.0",

@@ -27,7 +27,7 @@ test('奖项：有自己的一页，进时间线和搜索，only 的不晾出来
   await build(root)
   assert.match(out(root, 'awards/index.html'), /示例比赛/)
   assert.doesNotMatch(out(root, 'awards/index.html'), /小比赛/)
-  assert.match(out(root, 'archives/index.html'), /示例比赛 一等奖/)
+  assert.match(out(root, 'archives/index.html'), /<small>竞赛<\/small> [^\n]*示例比赛 一等奖/)
   assert.match(out(root, 'search.json'), /示例比赛 一等奖/)
 })
 

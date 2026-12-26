@@ -4,7 +4,7 @@ import path from 'node:path'
 import { html } from '../lib/html.js'
 
 export default {
-  name: 'wrong', title: '这里写错了', protocol: '0.1',
-  slots: { 'post.acts': (site, set, p) => site.has('comments') && p.comments && !p.locked && !p.opened && site.part('wrong', () => html`<button type="button" data-wrong>这里写错了</button><script src="/assets/wrong.js"></script>`, p) },
+  name: 'wrong', title: '内容纠错', protocol: '0.1',
+  slots: { 'post.acts': (site, set, p) => site.has('comments') && p.comments && !p.locked && !p.opened && site.part('wrong', () => html`<button type="button" data-wrong>内容纠错</button><script src="/assets/wrong.js"></script>`, p) },
   files: site => (site.draws('wrong') || !site.has('comments') ? {} : { 'assets/wrong.js': fs.readFileSync(path.join(import.meta.dirname, 'plain/wrong.js')) })
 }

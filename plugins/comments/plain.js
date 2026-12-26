@@ -16,13 +16,13 @@ const load = async () => {
     if (page.login && !door) door = (await import('./comments-login.js')).default({ form, login: api.login, edit: api.edit, remove: api.remove, changed: load })
     await door?.look(page.away)
     list.replaceChildren(...page.items.map(draw))
-  } catch { list.replaceChildren(el('li', '评论没连上')) }
+  } catch { list.replaceChildren(el('li', '评论加载失败')) }
 }
 form.addEventListener('submit', async event => {
   event.preventDefault()
   const data = Object.fromEntries(new FormData(form)), button = event.submitter
   if (button) button.disabled = true
-  try { const { state } = await api.submit({ path, ...data }); form.text.value = ''; say.textContent = state === 'public' ? '发出去了' : '收到了，审核后显示'; await load() } catch (error) { if (door && error.status === 401) await door.look(); say.textContent = error.message || '没发出去，稍后再试' }
+  try { const { state } = await api.submit({ path, ...data }); form.text.value = ''; say.textContent = state === 'public' ? '评论已发布' : '评论已提交，审核后显示'; await load() } catch (error) { if (door && error.status === 401) await door.look(); say.textContent = error.message || '发送失败，请稍后重试' }
   if (button) button.disabled = false
 })
 load()

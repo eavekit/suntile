@@ -62,17 +62,17 @@ test('两篇文章地址一样就停下', async () => {
 
 test('写坏了会说是哪个文件第几行，不带里面的内容；加密文章只说是哪一篇', async () => {
   const wrong = async (file, text) => { try { await build(site({ [file]: text })) } catch (error) { return error.message } }
-  assert.equal(await wrong('data/projects.yml', '- id: a\n  name: 甲\n- id: b\n  name: 乙: 丙\n  url: /\n'), 'data/projects.yml 第 4 行写得不对：看看这一行和上一行的缩进、冒号、引号和括号')
-  assert.equal(await wrong('data/projects.yml', 'a: 1\nb: 2\na: 3\n'), 'data/projects.yml 第 3 行写得不对：这个名字前面写过了')
-  assert.equal(await wrong('data/projects.yml', 'a: "少一半\nb: 2\n'), 'data/projects.yml 第 2 行写得不对：引号少了一半')
-  assert.equal(await wrong('content/posts/a.md', post('甲', 'tags: [乙\nabbrlink: a\n')), 'content/posts/a.md 第 5 行写得不对：看看这一行和上一行的缩进、冒号、引号和括号')
-  assert.match(await wrong('content/pages/about.md', '---\ntitle: 关于: 我\n---\n正文\n'), /^content\/pages\/about\.md 第 2 行写得不对/)
-  assert.equal(await wrong('content/posts/a.md', SECRET.replace('abbrlink', ' abbrlink')), 'content/posts/a.md：开头那段写得不对')
+  assert.equal(await wrong('data/projects.yml', '- id: a\n  name: 甲\n- id: b\n  name: 乙: 丙\n  url: /\n'), 'data/projects.yml 第 4 行格式有误：请检查这一行和上一行的缩进、冒号、引号和括号')
+  assert.equal(await wrong('data/projects.yml', 'a: 1\nb: 2\na: 3\n'), 'data/projects.yml 第 3 行格式有误：名称重复')
+  assert.equal(await wrong('data/projects.yml', 'a: "少一半\nb: 2\n'), 'data/projects.yml 第 2 行格式有误：引号不成对')
+  assert.equal(await wrong('content/posts/a.md', post('甲', 'tags: [乙\nabbrlink: a\n')), 'content/posts/a.md 第 5 行格式有误：请检查这一行和上一行的缩进、冒号、引号和括号')
+  assert.match(await wrong('content/pages/about.md', '---\ntitle: 关于: 我\n---\n正文\n'), /^content\/pages\/about\.md 第 2 行格式有误/)
+  assert.equal(await wrong('content/posts/a.md', SECRET.replace('abbrlink', ' abbrlink')), 'content/posts/a.md：开头那段格式有误')
   assert.equal(await wrong('content/posts/a.md', post('甲').replace('2026-01-02', '昨天')), 'content/posts/a.md：date 要写成 2026-01-31 这样')
 })
 
 test('写了 password 就不会当成没加密：读不成文字的、空的都停下，只说是哪一篇', async () => {
-  const file = 'content/posts/s.md', at = 'content/posts/s.md：', quote = `${at}password 要写成两边加引号的文字，不能空着`
+  const file = 'content/posts/s.md', at = 'content/posts/s.md：', quote = `${at}password 要写成两边加引号的文字，不能为空`
   const run = async (line, options) => { const root = site({ [file]: SECRET.replace(/^password:.*$/m, () => line) }); try { await build(root, options); return root } catch (error) { assert.ok(!has(root, 'index.html')); return error.message } }
   for (const value of ['0000', '0', 'false', 'true', '', '""', "'  '", 'null', '~', '12345678', '1e5', '0x1f', '1.50', '[]', '[悄悄话]', '{ a: 悄悄话 }', '\n  - 悄悄话', '|\n']) assert.equal(await run(`password: ${value}`), quote, value)
   // 草稿、跳过加密文章的预览也一样
@@ -83,7 +83,7 @@ test('写了 password 就不会当成没加密：读不成文字的、空的都�
   for (const value of ['categories:\n  password: 悄悄话悄悄话', 'categories:\n  - password: 悄悄话悄悄话', 'categories: [{ a: { Password: 悄悄话悄悄话 } }]', 'description: |\n  说明\n  password: 悄悄话悄悄话', '<<: { password: 悄悄话悄悄话 }', 'categories:\n  pass\u200bword： 悄悄话悄悄话']) assert.equal(await run(value), `${at}password 要单独写一行，前面不缩进`, value)
   // 整段写成列表
   await assert.rejects(build(site({ [file]: '---\n- title: 悄悄话\n- password: "0000"\n---\n谁都不该看到\n' })), { message: `${at}开头那段要写成 名字: 内容` })
-  await assert.rejects(build(site({ 'content/pages/s.md': '---\ntitle: 悄悄话\npassword: "00000000"\n---\n谁都不该看到\n' })), { message: 'content/pages/s.md：单页不能加密，要加密就写成文章' })
+  await assert.rejects(build(site({ 'content/pages/s.md': '---\ntitle: 悄悄话\npassword: "00000000"\n---\n谁都不该看到\n' })), { message: 'content/pages/s.md：独立页面不能加密，如需加密请写成文章' })
   // 只是提到这个词的，照样公开
   assert.doesNotMatch(out(await run('description: 忘了 password 怎么办，password 是什么'), 'posts/hush/index.html'), /id="sealed"/)
   // 加了引号的 0000、false 照样加密

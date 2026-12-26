@@ -12,6 +12,6 @@
     // 已经写了的留着，放不下就不带引用
     const next = `${field.value.trim() && `${field.value.trimEnd()}\n\n`}${line}`
     if (line && !field.value.includes(line) && !(field.maxLength > 0 && next.length > field.maxLength)) field.value = next
-    field.placeholder = '哪里写错了？'; field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length)
+    field.placeholder = '请描述需要更正的内容'; field.scrollIntoView({ block: 'center' }); field.focus({ preventScroll: true }); field.setSelectionRange(field.value.length, field.value.length)
   })
 }

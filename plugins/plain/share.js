@@ -5,6 +5,6 @@
   button.addEventListener('click', async () => {
     const url = document.querySelector('link[rel=canonical]')?.href ?? location.href.replace(/#.*/, '')
     if (system) return navigator.share({ title: document.querySelector('h1').textContent, url }).catch(() => {})
-    try { await navigator.clipboard.writeText(url); say('复制好了') } catch { say('没复制上') }
+    try { await navigator.clipboard.writeText(url); say('已复制') } catch { say('复制失败') }
   })
 }

@@ -14,8 +14,8 @@ order: 3                # 后台里排第几栏，可以不写
 groups:
   - group: 说明
     fields:
-      - { key: open, name: 开着, kind: switch }
-      - { key: text, name: 开头的话, kind: long, most: 200, default: 随便借 }
+      - { key: open, name: 启用, kind: switch }
+      - { key: text, name: 页面说明, kind: long, most: 200, default: 随便借 }
   - group: 书
     fields:
       - key: books
@@ -24,7 +24,7 @@ groups:
         most: 50
         fields:
           - { key: name, name: 书名, kind: line, must: true }
-          - { key: since, name: 哪年买的, kind: when }
+          - { key: since, name: 购买日期, kind: when }
 ```
 
 不要标题和 `order` 时，`groups` 下面那几组可以直接写在最外面。整个文件就是一个列表的，不写 `groups`，写 `rows: { name: 项目, most: 50, fields: [...] }`。
@@ -41,7 +41,7 @@ groups:
 | `pick` | 几选一，写 `choices` |
 | `list` | 一组条目，里面不能再套 `list` |
 
-另外能写：`must` 不能空着，`most` 最多几个字、几条，`default` 空着时用什么，`after` 不能早于哪个日期，`help` 给后台看的一句话，`careful` 换之前要再确认是本人。
+另外能写：`must` 不能为空，`most` 最多几个字、几条，`default` 空着时用什么，`after` 不能早于哪个日期，`help` 给后台看的一句话，`careful` 换之前要再确认是本人。
 
 有说明的，生成时都会查，写错了就停下，说清是哪个文件、第几条、哪一项，线上那份不受影响。说明里没写的键原样留着。
 
@@ -64,7 +64,7 @@ order: 1
 
 | `type` | 是什么 | 哪个小插件管 |
 | --- | --- | --- |
-| `page` | 单页，文件名就是地址。`foot: true` 在页脚放链接，`side: 逛逛` 放进侧边栏那一组 | `pages` |
+| `page` | 独立页面，文件名就是地址。`foot: true` 在页脚放链接，`side: 逛逛` 放进侧边栏那一组 | `pages` |
 | `panel` | 面板，嵌在别的页面里。`where` 是首页、关于、文章末尾、留言板、侧边栏或每一页，`url`、`link` 是下面的链接，`bare: true` 不显示标题 | `panels` |
 
 都能写 `order`，小的在前。写 `draft: true` 就是停用，页脚、侧边栏、导航里指向它的链接跟着收起来；正文里写着的链接要自己改，`suntile check` 会列出来。没写 `type` 的照旧，由主题处理。
@@ -75,7 +75,7 @@ order: 1
 - type: panel
   name: 面板
   fields:
-    - { key: where, name: 放在哪, kind: pick, choices: [首页, 侧边栏], must: true }
+    - { key: where, name: 显示位置, kind: pick, choices: [首页, 侧边栏], must: true }
 ```
 
 自己的小插件可以加新类型：在 `types.yml` 里写上，小插件从 `site.special.类型` 里拿，每篇有开头的字段、`id`（文件名）和排好的 `html`，已经按 `order` 排好，停用的不在里面。

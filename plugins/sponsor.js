@@ -8,7 +8,7 @@ const tall = file => { const b = fs.readFileSync(file); return b.length > 24 && 
 // 收款码点了才露出来。src 用单引号，就不会换成 webp：手机上长按存下来的要是原图
 const plain = ({ text, ways, people }) => ({
   title: '赞助', url: '/sponsor/', description: text.replaceAll('\n', ''),
-  body: html`<h1>赞助</h1>${text.split('\n').filter(Boolean).map(line => html`<p>${line}</p>`)}${ways.map(({ name, image, url, tall }) => html`<details><summary>${name}</summary>${image && html`<img src='${image}' width="240" height="${Math.round(240 * tall)}" alt="${name}收款码" loading="lazy">`}${url && html`<p><a href="${url}">打开${name}</a></p>`}</details>`)}${people.length > 0 && html`<h2>赞助过的人</h2><ul>${people.map(({ name, date }) => html`<li>${name}${date && html` <time datetime="${date}">${date}</time>`}</li>`)}</ul>`}`
+  body: html`<h1>赞助</h1>${text.split('\n').filter(Boolean).map(line => html`<p>${line}</p>`)}${ways.map(({ name, image, url, tall }) => html`<details><summary>${name}</summary>${image && html`<img src='${image}' width="240" height="${Math.round(240 * tall)}" alt="${name}收款码" loading="lazy">`}${url && html`<p><a href="${url}">前往${name}</a></p>`}</details>`)}${people.length > 0 && html`<h2>赞助名单</h2><ul>${people.map(({ name, date }) => html`<li>${name}${date && html` <time datetime="${date}">${date}</time>`}</li>`)}</ul>`}`
 })
 
 export default {

@@ -9,9 +9,9 @@
 要 Node 22 以上。先从 Releases 下载安装包，然后：
 
 ```bash
-npx ./suntile-0.5.4.tgz init mysite
+npx ./suntile-0.5.5.tgz init mysite
 cd mysite
-npm install ../suntile-0.5.4.tgz
+npm install ../suntile-0.5.5.tgz
 npm run dev            # http://localhost:4000 ，存一下文件，页面自己刷新
 ```
 
@@ -30,7 +30,7 @@ npm run check          # 加密文章有没有漏、链接有没有断、样式�
 | 文件夹 | 放什么 |
 | --- | --- |
 | `content/posts/` | 文章 |
-| `content/pages/` | 单页，`about.md` 就是 `/about/`；还有嵌在别处的面板 |
+| `content/pages/` | 独立页面，`about.md` 就是 `/about/`；还有嵌在别处的面板 |
 | `data/site.yml` | 网址、名字、小插件的开关 |
 | `data/*.yml` | 项目、奖项、友链、时间线上的节点 |
 | `public/` | 图片这类，原样拷到网站根目录 |
@@ -76,20 +76,20 @@ abbrlink: tomato
 | <img src="docs/icons/links-tile.svg" width="40" alt=""> | `links` | 友链 `/link/` | `data/links.yml` |
 | <img src="docs/icons/updates-tile.svg" width="40" alt=""> | `updates` | 更新记录 `/updates/` | `content/pages/updates.md` |
 | <img src="docs/icons/version-tile.svg" width="40" alt=""> | `version` | 网站的版本，页脚一个 `v2.0`，和 `/version.json` | 更新记录里的日子后面 |
-| <img src="docs/icons/pages-tile.svg" width="40" alt=""> | `pages` | 自己加的单页，能放进页脚和侧边栏，能停用 | `content/pages/` |
+| <img src="docs/icons/pages-tile.svg" width="40" alt=""> | `pages` | 自己加的独立页面，能放进页脚和侧边栏，能停用 | `content/pages/` |
 | <img src="docs/icons/panels-tile.svg" width="40" alt=""> | `panels` | 面板，嵌在首页、文章末尾、侧边栏这些地方的一块 | `content/pages/` |
 | <img src="docs/icons/calendar-tile.svg" width="40" alt=""> | `calendar` | 发布日历，一年一张，一格一天 | |
 | <img src="docs/icons/stats-tile.svg" width="40" alt=""> | `stats` | 建站多少天、多少篇、多少字 | |
 | <img src="docs/icons/stale-tile.svg" width="40" alt=""> | `stale` | 太久没改的文章，开头提醒一句 | |
 | <img src="docs/icons/now-tile.svg" width="40" alt=""> | `now` | 首页上的一句近况 | |
 | <img src="docs/icons/side-tile.svg" width="40" alt=""> | `side` | 侧边栏，放顶上放不下的入口 | `data/side.yml` |
-| <img src="docs/icons/doing-tile.svg" width="40" alt=""> | `doing` | “正在做”，还没做完的东西 | `data/doing.yml` |
+| <img src="docs/icons/doing-tile.svg" width="40" alt=""> | `doing` | “进行中的项目”，还没做完的东西 | `data/doing.yml` |
 | <img src="docs/icons/sponsor-tile.svg" width="40" alt=""> | `sponsor` | 赞助页 `/sponsor/`，和写项目的文章末尾请人点 Star | `data/sponsor.yml` |
 | <img src="docs/icons/share-tile.svg" width="40" alt=""> | `share` | 手机上调出系统的分享，电脑上复制链接 | |
 | <img src="docs/icons/comments-tile.svg" width="40" alt=""> | `comments` | 文章末尾的评论框，后端另外装 | |
-| <img src="docs/icons/wrong-tile.svg" width="40" alt=""> | `wrong` | “这里写错了”，选中的那句带进评论框，要装 `comments` | |
+| <img src="docs/icons/wrong-tile.svg" width="40" alt=""> | `wrong` | “内容纠错”，选中的那句带进评论框，要装 `comments` | |
 | <img src="docs/icons/edit-tile.svg" width="40" alt=""> | `edit` | “编辑”，点了去后台的那一篇 | |
-| <img src="docs/icons/random-tile.svg" width="40" alt=""> | `random` | “随便看一篇” `/random/`，新的多抽，过时的少抽，看过的先不抽 | |
+| <img src="docs/icons/random-tile.svg" width="40" alt=""> | `random` | “随机文章” `/random/`，新的多抽，过时的少抽，看过的先不抽 | |
 | <img src="docs/icons/words-tile.svg" width="40" alt=""> | `words` | 一条能关掉的公告，和控制台（F12）里的几句话 | `data/words.yml` |
 | <img src="docs/icons/arcade-tile.svg" width="40" alt=""> | `arcade` | 游戏机 `/play/`，自带三个游戏，能再加 | |
 

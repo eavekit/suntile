@@ -1,5 +1,5 @@
 ---
-title: 隐私声明
+title: 隐私政策
 description: 这里不收集什么。
 type: page
 foot: true
