@@ -157,3 +157,5 @@ npx suntile compare /tmp/before
 ```
 
 加密文章每次的密文都不同，比较时会先在内存里解开。
+
+许可证：[Apache-2.0](LICENSE)。
