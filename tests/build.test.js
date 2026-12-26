@@ -95,6 +95,28 @@ test('写了 password 就不会当成没加密：读不成文字的、空的都�
   }
 })
 
+test('图片地址带着内容的短码，原名换了图就变；没有的图、外站的、已经带了问号的不动', async () => {
+  const { default: sharp } = await import('sharp')
+  const paint = color => sharp({ create: { width: 400, height: 300, channels: 3, background: color } }).png({ compressionLevel: 0 }).toBuffer()
+  const body = '![大图](/assets/big.png)\n\n<img src=\'/assets/code.png\' alt=""> <img src="/assets/a.svg" alt=""> <img src="/assets/old.webp?v=1" alt=""> <img src="https://example.org/a.png" alt=""> <img src="//example.org/b.png" alt="">'
+  const root = site({ 'content/posts/a.md': post('图', 'abbrlink: pic\n', body), 'public/assets/big.png': await paint('#f00'), 'public/assets/code.png': await paint('#0f0'), 'public/assets/a.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>', 'public/assets/old.webp': 'x' })
+  const page = () => out(root, 'posts/pic/index.html'), codeOf = (name, quote = '"') => page().match(new RegExp(`src=${quote}/assets/${name.replaceAll('.', '\\.')}\\?v=([\\da-f]{8})${quote}`))?.[1]
+  await build(root)
+  const first = ['big.png.webp', 'a.svg'].map(name => codeOf(name)), money = codeOf('code.png', "'")
+  assert.ok(first.every(Boolean) && money)
+  assert.match(page(), /old\.webp\?v=1"/); assert.match(page(), /src="https:\/\/example\.org\/a\.png"/); assert.match(page(), /src="\/\/example\.org\/b\.png"/)
+  assert.deepEqual(check(root).wrong, [])
+  // 没变的再生成一次，短码不变；换了图才变，比较时只列出图
+  const old = path.join(root, 'before'); fs.renameSync(path.join(root, 'dist'), old); await build(root)
+  assert.equal(codeOf('big.png.webp'), first[0])
+  fs.writeFileSync(path.join(root, 'public/assets/big.png'), await paint('#00f')); await build(root)
+  assert.notEqual(codeOf('big.png.webp'), first[0]); assert.deepEqual([codeOf('a.svg'), codeOf('code.png', "'")], [first[1], money])
+  assert.deepEqual((await compare(root, old)).changed.sort(), ['assets/big.png', 'assets/big.png.webp'])
+  // 指到没有的图，照旧说得出来
+  fs.writeFileSync(path.join(root, 'content/posts/b.md'), post('缺图', 'abbrlink: lost\n', '<img src="/assets/none.webp" alt="">')); await build(root)
+  assert.match(check(root).wrong.join(), /none\.webp 不存在/)
+})
+
 test('比较：加密文章每次密文不同也算一样，改过的认得出来', async () => {
   const root = site({ 'content/posts/s.md': SECRET }), old = path.join(root, 'before')
   await build(root); fs.renameSync(path.join(root, 'dist'), old)
