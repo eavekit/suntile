@@ -22,7 +22,13 @@ test('自带的小插件都写进了说明，说明里的文件都在', () => {
     assert.ok(readme.includes(`<img src="docs/icons/${name}-tile.svg" width="40" alt=""> | \`${name}\` |`), name)
     for (const file of [`docs/icons/${name}.svg`, `docs/icons/${name}-tile.svg`]) assert.ok(fs.existsSync(path.join(root, file)), file)
   }
-  for (const file of ['README.md', 'docs/plugins.md', 'docs/theme.md', 'docs/games.md', 'docs/admin.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
+  for (const file of ['README.md', 'CHANGELOG.md', 'docs/plugins.md', 'docs/theme.md', 'docs/games.md', 'docs/admin.md']) for (const [, to] of text(file).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, path.dirname(file), to)), `${file}：${to}`)
+})
+
+test('更新日志有当前版本，每个版本三项写全', () => {
+  const [, ...parts] = text('CHANGELOG.md').split(/^## +/m), { version } = JSON.parse(text('package.json'))
+  assert.match(parts[0], new RegExp(`^${version.replaceAll('.', '\\.')} - (\\d{4}-\\d{2}-\\d{2}|未发布)\n`))
+  for (const part of parts) assert.deepEqual([...part.matchAll(/^\*\*(.+)\*\*$/gm)].map(one => one[1]), ['更新内容', '升级', '回退'], part.split('\n')[0])
 })
 
 test('说明里的游戏能装上', async () => {

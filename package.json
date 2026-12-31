@@ -12,7 +12,7 @@
     "./markdown": "./lib/markdown.js",
     "./package.json": "./package.json"
   },
-  "files": ["bin", "docs", "example", "index.js", "lib", "plugins", "theme"],
+  "files": ["CHANGELOG.md", "bin", "docs", "example", "index.js", "lib", "plugins", "theme"],
   "scripts": { "test": "node --test" },
   "dependencies": {
     "highlight.js": "11.11.1",
